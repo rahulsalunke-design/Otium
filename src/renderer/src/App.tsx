@@ -7,6 +7,7 @@ import { GlanceView } from './components/GlanceView'
 import { ReminderEditor } from './components/ReminderEditor'
 import { AppearanceSection } from './components/AppearanceSection'
 import { BackIcon, PowerIcon } from './components/Icons'
+import { radioKeyDown } from './lib/radioKeys'
 
 /** timers: the main panel · edit: Edit reminders · appearance: the look. */
 type View = 'timers' | 'edit' | 'appearance'
@@ -48,6 +49,12 @@ export function App() {
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000))
   const headerRef = useRef<HTMLElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const backRef = useRef<HTMLButtonElement>(null)
+  const editRef = useRef<HTMLButtonElement>(null)
+  const paletteRef = useRef<HTMLButtonElement>(null)
+  /** The screen we last came back from, so focus returns to the button that opened it. */
+  const cameFrom = useRef<View>('timers')
+  const firstRender = useRef(true)
 
   useEffect(() => {
     window.otium.getAppearance().then(setAppearance)
@@ -90,17 +97,35 @@ export function App() {
     return () => window.removeEventListener('blur', dropFocus)
   }, [])
 
+  // Switching screens replaces the buttons, so move focus on purpose: to Back
+  // when a screen opens, and to the button that opened it on the way back.
+  // (Otherwise keyboard and VoiceOver users land at the top of the page.)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    if (view !== 'timers') backRef.current?.focus()
+    else (cameFrom.current === 'appearance' ? paletteRef : editRef).current?.focus()
+  }, [view])
+
+  const goBack = () => {
+    cameFrom.current = view
+    setView('timers')
+  }
+
   const choosePanelView = (next: PanelView) => {
     setPanelView(next)
     savePanelView(next)
   }
 
   const viewToggle = (
-    <div className="view-toggle" role="radiogroup" aria-label="View">
+    <div className="view-toggle" role="radiogroup" aria-label="View" onKeyDown={radioKeyDown}>
       <button
         type="button"
         role="radio"
         aria-checked={panelView === 'list'}
+        tabIndex={panelView === 'list' ? 0 : -1}
         className={panelView === 'list' ? 'is-selected' : ''}
         onClick={() => choosePanelView('list')}
         aria-label="List view"
@@ -112,6 +137,7 @@ export function App() {
         type="button"
         role="radio"
         aria-checked={panelView === 'glance'}
+        tabIndex={panelView === 'glance' ? 0 : -1}
         className={panelView === 'glance' ? 'is-selected' : ''}
         onClick={() => choosePanelView('glance')}
         aria-label="Glance view"
@@ -141,7 +167,8 @@ export function App() {
       <button
         type="button"
         className="icon-button"
-        onClick={() => setView('timers')}
+        ref={backRef}
+        onClick={goBack}
         aria-label="Back to timers"
         title="Back"
       >
@@ -166,6 +193,7 @@ export function App() {
           <button
             type="button"
             className="icon-button"
+            ref={editRef}
             onClick={() => setView('edit')}
             aria-label="Edit reminders"
             title="Edit reminders"
@@ -175,6 +203,7 @@ export function App() {
           <button
             type="button"
             className="icon-button"
+            ref={paletteRef}
             onClick={() => setView('appearance')}
             aria-label="Appearance"
             title="Appearance"

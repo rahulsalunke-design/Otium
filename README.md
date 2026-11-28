@@ -31,6 +31,8 @@ Otium remembers which view you used last.
 
 Each switched-on reminder has its own timer with start, pause and reset. When a timer runs out, you get a macOS notification and the timer starts again by itself. If now isn't a good moment, **Snooze 5 min** (in the notification, or on the timer card for 10 minutes after a reminder).
 
+**Keyboard and VoiceOver.** Everything in the panel works without a mouse: Tab moves between controls (with a clear ring showing where you are), the arrow keys move between options in the List/Glance switch, the themes and the icons, and focus follows you when you open a screen, go back or delete a reminder. Undo stays for 10 seconds (longer while you hover or focus it), is read out by VoiceOver, and **⌘Z** works too.
+
 Otium lives only in the menu bar: no dock icon. Click the icon to open the panel, and click anywhere else to close it. To quit, click the power button at the top right of the panel, or right-click the menu bar icon. Right-click the icon also has **Open at Login** (on by default), so Otium starts whenever you log in to your Mac.
 
 ## Requirements
@@ -86,7 +88,7 @@ src/
     └── src/
         ├── App.tsx        Header and the three screens: timers, Edit reminders, Appearance
         ├── components/    ListView, GlanceView, ReminderEditor, AppearanceSection, ReminderIcon, Icons
-        ├── lib/time.ts    Countdown and minutes formatting shared by both views
+        ├── lib/           time.ts: countdown formatting; radioKeys.ts: arrow keys for option groups
         ├── hooks/         useTimers: live data from the engine
         ├── styles.css     Colours (light and dark), type, layout
         └── themes.css     The other colour themes, plus the Glass background

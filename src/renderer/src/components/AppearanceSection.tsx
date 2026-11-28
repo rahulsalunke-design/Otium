@@ -1,4 +1,5 @@
 import { THEMES, themeForTime, type Appearance, type ThemeChoice } from '@shared/types'
+import { radioKeyDown } from '../lib/radioKeys'
 
 interface Props {
   value: Appearance
@@ -18,6 +19,7 @@ export function AppearanceSection({ value, onChange }: Props) {
       type="button"
       role="radio"
       aria-checked={value.theme === id}
+      tabIndex={value.theme === id ? 0 : -1}
       className={`theme-opt ${value.theme === id ? 'is-selected' : ''}`}
       onClick={() => set({ theme: id })}
     >
@@ -30,7 +32,7 @@ export function AppearanceSection({ value, onChange }: Props) {
 
   return (
     <div className="appearance">
-      <div className="theme-grid" role="radiogroup" aria-label="Theme">
+      <div className="theme-grid" role="radiogroup" aria-label="Theme" onKeyDown={radioKeyDown}>
         {THEMES.map((t) =>
           option(
             t.id,
