@@ -13,6 +13,7 @@ import {
 } from '@shared/types'
 import { PlayIcon, PlusIcon } from './Icons'
 import { ReminderIcon } from './ReminderIcon'
+import { radioKeyDown } from '../lib/radioKeys'
 
 /** A reminder while it's being edited: minutes stay as typed. */
 interface Draft extends Omit<Reminder, 'minutes'> {
@@ -22,7 +23,8 @@ interface Draft extends Omit<Reminder, 'minutes'> {
 const STEP = 5
 /** Typing (a name or an interval) saves once you pause for this long. */
 const TYPING_SAVE_MS = 600
-const UNDO_MS = 4000
+/** How long Undo stays up. Hovering or focusing it holds it open. */
+const UNDO_MS = 10_000
 const toDraft = (r: Reminder): Draft => ({ ...r, minutes: String(r.minutes) })
 
 function badMinutes(d: Draft): boolean {
@@ -42,12 +44,18 @@ function badName(d: Draft): boolean {
 export function ReminderEditor() {
   const [drafts, setDrafts] = useState<Draft[] | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
-  const [focusId, setFocusId] = useState<string | null>(null)
-  const [undo, setUndo] = useState<{ message: string; before: Draft[] } | null>(null)
+  /** Where keyboard focus goes after the next render (a new name field, a row, Add). */
+  const [focusTarget, setFocusTarget] = useState<{ id: string; part: 'name' | 'row' } | 'add' | null>(null)
+  const [undo, setUndo] = useState<{ message: string; before: Draft[]; id: string } | null>(null)
   const nameRefs = useRef(new Map<string, HTMLInputElement>())
+  const rowRefs = useRef(new Map<string, HTMLButtonElement>())
+  const addRef = useRef<HTMLButtonElement>(null)
+  /** Hovering or focusing the Undo toast holds it open. */
+  const undoHeld = useRef({ hover: false, focus: false })
   /** The last version the engine accepted, by id (fallback for half-typed rows). */
   const saved = useRef(new Map<string, Reminder>())
   const latest = useRef<Draft[] | null>(null)
+  const undoRef = useRef<() => void>(() => {})
   const typingTimer = useRef<number | undefined>(undefined)
   const undoTimer = useRef<number | undefined>(undefined)
 
@@ -59,12 +67,31 @@ export function ReminderEditor() {
     })
   }, [])
 
-  // Put the cursor in the name field of a reminder that was just added.
+  // Move focus where it belongs after a change: the name field of a reminder
+  // that was just added, or a neighbouring row after one is deleted (so keyboard
+  // and VoiceOver users aren't dropped back at the top of the panel).
   useEffect(() => {
-    if (!focusId) return
-    nameRefs.current.get(focusId)?.focus()
-    setFocusId(null)
-  }, [focusId])
+    if (!focusTarget) return
+    if (focusTarget === 'add') addRef.current?.focus()
+    else if (focusTarget.part === 'name') nameRefs.current.get(focusTarget.id)?.focus()
+    else rowRefs.current.get(focusTarget.id)?.focus()
+    setFocusTarget(null)
+  }, [focusTarget])
+
+  // ⌘Z undoes the last switch-off or delete while Undo is showing. Inside a
+  // text field, ⌘Z keeps its usual meaning (undo typing).
+  useEffect(() => {
+    if (!undo) return
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return
+      const el = document.activeElement
+      if (el instanceof HTMLInputElement && (el.type === 'text' || el.type === 'number')) return
+      e.preventDefault()
+      undoRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo])
 
   // Leaving the screen mid-typing still saves what's valid.
   useEffect(
@@ -115,22 +142,37 @@ export function ReminderEditor() {
       when
     )
 
-  const offerUndo = (message: string, before: Draft[]) => {
-    setUndo({ message, before })
+  const startUndoTimer = () => {
     window.clearTimeout(undoTimer.current)
     undoTimer.current = window.setTimeout(() => setUndo(null), UNDO_MS)
   }
 
+  const holdUndo = (part: 'hover' | 'focus', held: boolean) => {
+    undoHeld.current[part] = held
+    if (undoHeld.current.hover || undoHeld.current.focus) window.clearTimeout(undoTimer.current)
+    else startUndoTimer()
+  }
+
+  const offerUndo = (message: string, before: Draft[], id: string) => {
+    setUndo({ message, before, id })
+    undoHeld.current = { hover: false, focus: false }
+    startUndoTimer()
+  }
+
   const undoLast = () => {
     if (!undo) return
+    window.clearTimeout(undoTimer.current)
     apply(undo.before)
     setUndo(null)
+    // The Undo button disappears, so put focus on the reminder that came back.
+    setFocusTarget({ id: undo.id, part: 'row' })
   }
+  undoRef.current = undoLast
 
   const toggle = (d: Draft, on: boolean) => {
     const before = drafts
     update(d.id, { enabled: on })
-    offerUndo(`${d.label.trim() || 'New reminder'} turned ${on ? 'on' : 'off'}`, before)
+    offerUndo(`${d.label.trim() || 'New reminder'} turned ${on ? 'on' : 'off'}`, before, d.id)
   }
 
   const step = (d: Draft, delta: number) => {
@@ -157,14 +199,19 @@ export function ReminderEditor() {
       }
     ])
     setOpenId(id)
-    setFocusId(id)
+    setFocusTarget({ id, part: 'name' })
   }
 
   const remove = (d: Draft) => {
     const before = drafts
-    apply(drafts.filter((x) => x.id !== d.id))
+    const at = drafts.findIndex((x) => x.id === d.id)
+    const rest = drafts.filter((x) => x.id !== d.id)
+    apply(rest)
     setOpenId(null)
-    if (d.label.trim()) offerUndo(`${d.label.trim()} deleted`, before)
+    // Focus the reminder that moves into its place (or the one above, or Add).
+    const neighbour = rest[at] ?? rest[at - 1]
+    setFocusTarget(neighbour ? { id: neighbour.id, part: 'row' } : 'add')
+    if (d.label.trim()) offerUndo(`${d.label.trim()} deleted`, before, d.id)
   }
 
   const chooseSound = (id: string, sound: SoundId) => {
@@ -195,6 +242,10 @@ export function ReminderEditor() {
           <button
             type="button"
             className="erow-toggle"
+            ref={(el) => {
+              if (el) rowRefs.current.set(d.id, el)
+              else rowRefs.current.delete(d.id)
+            }}
             onClick={() => setOpenId(open ? null : d.id)}
             aria-expanded={open}
             aria-label={`${open ? 'Close' : 'Edit'} ${name}`}
@@ -300,13 +351,14 @@ export function ReminderEditor() {
             </label>
 
             <div className="ed-sub">Icon</div>
-            <div className="icon-grid" role="radiogroup" aria-label={`Icon for ${name}`}>
+            <div className="icon-grid" role="radiogroup" aria-label={`Icon for ${name}`} onKeyDown={radioKeyDown}>
               {ICONS.map((i) => (
                 <button
                   key={i.id}
                   type="button"
                   role="radio"
                   aria-checked={d.icon === i.id}
+                  tabIndex={d.icon === i.id ? 0 : -1}
                   className={`icon-choice ${d.icon === i.id ? 'is-selected' : ''}`}
                   onClick={() => update(d.id, { icon: i.id })}
                   aria-label={i.label}
@@ -332,9 +384,13 @@ export function ReminderEditor() {
 
   return (
     <div className="editor">
+      {/* Always in the page, so VoiceOver reliably reads out each new message. */}
+      <div className="sr-only" role="status" aria-live="polite">
+        {undo ? `${undo.message}. Press Command Z to undo.` : ''}
+      </div>
       <div className="elist">
         {drafts.map(row)}
-        <button type="button" className="add-button" onClick={add} disabled={atLimit}>
+        <button type="button" className="add-button" ref={addRef} onClick={add} disabled={atLimit}>
           <PlusIcon />
           {atLimit ? `Up to ${MAX_REMINDERS} reminders` : 'Add reminder'}
         </button>
@@ -348,9 +404,15 @@ export function ReminderEditor() {
       </p>
 
       {undo && (
-        <div className="undo-toast" role="status">
+        <div
+          className="undo-toast"
+          onMouseEnter={() => holdUndo('hover', true)}
+          onMouseLeave={() => holdUndo('hover', false)}
+          onFocus={() => holdUndo('focus', true)}
+          onBlur={() => holdUndo('focus', false)}
+        >
           <span>{undo.message}</span>
-          <button type="button" onClick={undoLast}>
+          <button type="button" onClick={undoLast} title="Undo (⌘Z)">
             Undo
           </button>
         </div>

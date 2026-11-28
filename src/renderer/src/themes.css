@@ -8,8 +8,10 @@
   --surface: #fffdfb;
   --border: #efe4da;
   --text: #2a1f1a;
-  --muted: #7a6a62;
+  --muted: #75655d;
   --faint: #b3a59c;
+  --subtle: #72655e; /* small text: 4.5:1 on every background */
+  --control-border: #968981; /* field and checkbox edges: 3:1 */
   --track: #f1e6dc;
   --accent: #c26a43;
   --accent-hover: #c26a43;
@@ -26,8 +28,10 @@
     --surface: #2c2530;
     --border: #3b3240;
     --text: #f4ece6;
-    --muted: #a8989f;
+    --muted: #ac9ca3;
     --faint: #75666e;
+    --subtle: #aa9ea0; /* small text: 4.5:1 on every background */
+    --control-border: #7d6f76; /* field and checkbox edges: 3:1 */
     --track: #3d3442;
     --accent: #e9a07a;
     --accent-hover: #e9a07a;
@@ -45,8 +49,10 @@
   --surface: #ffffff;
   --border: #f2e3e1;
   --text: #2b2224;
-  --muted: #806e71;
+  --muted: #766568;
   --faint: #b8a6a9;
+  --subtle: #736568; /* small text: 4.5:1 on every background */
+  --control-border: #99898c; /* field and checkbox edges: 3:1 */
   --track: #f6e7e5;
   --accent: #c96a7e;
   --accent-hover: #c96a7e;
@@ -65,6 +71,8 @@
     --text: #f6eef0;
     --muted: #ab9ba0;
     --faint: #77686d;
+    --subtle: #a89c9f; /* small text: 4.5:1 on every background */
+    --control-border: #7c6d72; /* field and checkbox edges: 3:1 */
     --track: #3c3338;
     --accent: #f0a3b1;
     --accent-hover: #f0a3b1;
@@ -82,8 +90,10 @@
   --surface: #f9f6ef;
   --border: #e2d9c8;
   --text: #2b2a24;
-  --muted: #746d5f;
+  --muted: #686256;
   --faint: #aaa292;
+  --subtle: #676258; /* small text: 4.5:1 on every background */
+  --control-border: #8c8578; /* field and checkbox edges: 3:1 */
   --track: #e7dfcf;
   --accent: #6c7745;
   --accent-hover: #6c7745;
@@ -100,8 +110,10 @@
     --surface: #2c2a24;
     --border: #3b3830;
     --text: #eee8dc;
-    --muted: #a79f8e;
+    --muted: #aba392;
     --faint: #736c5e;
+    --subtle: #aaa396; /* small text: 4.5:1 on every background */
+    --control-border: #7c7567; /* field and checkbox edges: 3:1 */
     --track: #3d3a31;
     --accent: #b3bd86;
     --accent-hover: #b3bd86;
@@ -119,8 +131,10 @@
   --surface: #ffffff;
   --border: #e1e8ee;
   --text: #1b2126;
-  --muted: #66727c;
+  --muted: #5f6a74;
   --faint: #a0aab3;
+  --subtle: #616a71; /* small text: 4.5:1 on every background */
+  --control-border: #848d95; /* field and checkbox edges: 3:1 */
   --track: #e6edf2;
   --accent: #33769f;
   --accent-hover: #33769f;
@@ -139,6 +153,8 @@
     --text: #eef3f6;
     --muted: #94a2ad;
     --faint: #64717b;
+    --subtle: #97a1a9; /* small text: 4.5:1 on every background */
+    --control-border: #66737d; /* field and checkbox edges: 3:1 */
     --track: #313b43;
     --accent: #7bb6db;
     --accent-hover: #7bb6db;
@@ -156,8 +172,10 @@
   --surface: #ffffff;
   --border: #e5e5e5;
   --text: #111111;
-  --muted: #6b6b6b;
+  --muted: #676767;
   --faint: #a3a3a3;
+  --subtle: #676767; /* small text: 4.5:1 on every background */
+  --control-border: #8b8b8b; /* field and checkbox edges: 3:1 */
   --track: #ebebeb;
   --accent: #2b2b2b;
   --accent-hover: #2b2b2b;
@@ -176,6 +194,8 @@
     --text: #f5f5f5;
     --muted: #9a9a9a;
     --faint: #666666;
+    --subtle: #989898; /* small text: 4.5:1 on every background */
+    --control-border: #6c6c6c; /* field and checkbox edges: 3:1 */
     --track: #333333;
     --accent: #e6e6e6;
     --accent-hover: #e6e6e6;

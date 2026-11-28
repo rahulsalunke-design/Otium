@@ -9,7 +9,7 @@ Screenshots of every version of the app, for the case study. Each version was re
 
 The "Next at" times shown aren't the real time of day, because the demo clock was moved forward.
 
-This folder is listed in `.gitignore`, so it stays on this Mac and isn't uploaded to GitHub.
+This folder is part of the public GitHub repository.
 
 ## Versions
 
@@ -27,6 +27,7 @@ This folder is listed in `.gitignore`, so it stays on this Mac and isn't uploade
 | 10 | `10-reset-button` | **Reset button** | 23 Nov 2026, commit `cf40f40` | ↺ Reset is back beside pause/play on every row (it had been hidden behind hovering the ring). Snooze moved to the row's second line ("every 20 min · Snooze 5 min") so names never get cut off; a row stays open after its reminder goes off. List-view shots only (`1-timers`, `1a-list-hover` with Water hovered). |
 | 11 | `11-instant-editing` | **Instant editing** | 23 Nov 2026, commit `ca7dba0` | Edit reminders drops Cancel / Done: the switch, interval, sound, icon, name, add and delete all apply straight away (option G of the on/off exploration), with a 4-second Undo after switching off or deleting. Half-typed entries keep their last valid value. Shots: `2b-edit-reminder-open`, `2d-edit-undo`. |
 | 12 | `12-start-when-opens` | **Start when Otium opens** | 24 Nov 2026, commit "Start when Otium opens" | A per-reminder checkbox, ticked by default (existing reminders too): untick it and that reminder waits with ▶ after Otium opens at login, instead of counting down by itself. Shots: `2e` (ticked), `2f` (unticked), `1-timers-test123-waiting` (Test123 waiting with its full 30:00). |
+| 13 | `13-accessibility` | **Accessibility pass** | 28 Nov 2026, branch `feature/accessibility-fixes` | Fixes from an accessibility review: small grey text darkened to 4.5:1 in every theme, fields, the sound menu, the checkbox and the off switch get edges you can see (3:1), a solid accent focus ring that's never cut off, arrow keys in the List/Glance switch, themes and icons, focus that follows you between screens and after a delete, and an Undo that lasts 10 seconds, waits while you hover it, is read out by VoiceOver and works with ⌘Z. Shots show keyboard focus: `1-timers-keyboard-focus`, `2b-edit-reminder-open-focus`, `2c-appearance-theme-focus`, `2d-edit-undo-after-delete`. Timers show their full length (not the 21-minute demo moment). |
 
 ## Screens in each folder
 
@@ -56,3 +57,4 @@ This folder is listed in `.gitignore`, so it stays on this Mac and isn't uploade
 - **v9 → v10:** a step back toward the obvious. Hiding Reset behind a hover made the main action hard to find, so it returns as a visible button, and Snooze moves down a line to make room.
 - **v10 → v11:** let the control mean what it looks like. A switch that waits for Done is a small lie; now it acts immediately, and Undo replaces Cancel as the safety net.
 - **v11 → v12:** respect that not every reminder is wanted every day. Starting everything at login was a default; now each reminder can choose.
+- **v12 → v13:** calm shouldn't mean faint. The quiet look stays, but every word is readable, every control has an edge, and the whole panel works from the keyboard and with VoiceOver.
