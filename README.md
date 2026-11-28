@@ -35,6 +35,24 @@ Each switched-on reminder has its own timer with start, pause and reset. When a 
 
 Otium lives only in the menu bar: no dock icon. Click the icon to open the panel, and click anywhere else to close it. To quit, click the power button at the top right of the panel, or right-click the menu bar icon. Right-click the icon also has **Open at Login** (on by default), so Otium starts whenever you log in to your Mac.
 
+## Accessibility
+
+Otium's panel is built to **WCAG 2.2 Level AA**, the standard most accessibility laws and design teams point to. The calm, low-contrast look is kept, but not at the cost of being readable or usable without a mouse. These are the success criteria it was designed and checked against:
+
+| WCAG 2.2 criterion | Level | How Otium meets it |
+| --- | --- | --- |
+| [1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum) | AA | All text, including small grey hints and placeholders, is at least 4.5:1 against its background, in all six themes, light and dark, and on hover. |
+| [1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | AA | Text fields, the sound menu, the interval stepper, checkboxes, the off switch and the focus ring are at least 3:1 against the panel. |
+| [2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard) | A | Everything in the panel works from the keyboard: Tab between controls, the arrow keys (and Home / End) inside the List/Glance switch, the themes and the icon grid. |
+| [2.4.3 Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order) | A | Focus moves to Back when a screen opens and returns to the button that opened it; after a delete it moves to the next reminder; after Undo, to the reminder that came back. |
+| [2.4.7 Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible) | AA | A solid 2px ring in the theme's accent colour, drawn inside rounded containers so it's never cut off. |
+| [4.1.2 Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value) | A | Every control has a spoken name; switches, radio groups and expandable rows tell VoiceOver what they are and whether they're on, chosen or open. |
+| [4.1.3 Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages) | AA | "Stretch deleted" and similar messages are announced by VoiceOver without moving focus. |
+
+Undo also stays for 10 seconds, waits while you hover or focus it, and works with **⌘Z**, so nobody has to race a disappearing button.
+
+**How it was checked:** an accessibility review of all the panel's code, contrast calculated for every theme colour, and keyboard tests in the built app. It has not yet had a full pass with VoiceOver switched on or a formal third-party audit, so treat this as Otium's target and self-check, not a certification. macOS notifications and the menu bar icon are drawn by macOS itself. If something doesn't work for you, please [open an issue](https://github.com/rahulsalunke-design/Otium/issues).
+
 ## Requirements
 
 - macOS (Apple Silicon or Intel)
