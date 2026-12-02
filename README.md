@@ -1,8 +1,20 @@
 # Otium
 
-A calm macOS menu bar app that reminds you to take healthy breaks while you work.
+A calm macOS menu bar app for people who do focused work at a desk. It pairs the rhythm of Pomodoro with what your body needs during the day: to stand, move, drink water and rest your eyes.
 
 *Otium* (OH-tee-um) is Latin for leisure: time away from work, the counterpart to *negotium*, business.
+
+## Why Otium
+
+For most of us, the desk isn't a place we visit; it's our working life. But the human body wasn't designed to sit still for eight hours, or even two or three hours at a stretch. It's designed to move, and it regulates itself through movement: muscles, joints, circulation and eyes all work best with regular change.
+
+Long, unbroken sitting is linked with stiff necks and backs, tired eyes, sluggish circulation and, over years, a higher risk of longer-term health problems. A workout after work helps, but it doesn't undo a day of sitting without breaks. What helps most is breaking the sitting up, little and often.
+
+Otium is built around that idea: if desk work is our lifestyle, it should include **desk movement**. Like Pomodoro, it splits the day into stretches of focus. Unlike a plain Pomodoro timer, its breaks are about your body: stand up, drink some water, look away from the screen, stretch, take a walk. Each reminder keeps its own rhythm, so a quick eye break can come every 20 minutes while standing up comes every 45. The aim is to keep the focus that desk work needs while limiting the physical toll it takes over time.
+
+Otium stays quiet in your menu bar, keeps everything on your Mac, and isn't medical advice: it's a gentle nudge to move, at the moments it's easiest to forget.
+
+## What it does
 
 It comes with three built-in reminders:
 
