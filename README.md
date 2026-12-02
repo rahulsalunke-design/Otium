@@ -123,11 +123,21 @@ Reminders and appearance are saved to `~/Library/Application Support/Otium/confi
 
 ## Ideas for v2
 
+### Proposed from usability testing
+
+Short usability sessions with a few people pointed to two gaps:
+
+- **Cooldown period**: after a reminder like Stand up or Take a walk goes off, people get up and go somewhere. Right now the timer restarts straight away, so the next countdown starts while they're still away. A cooldown of about 2–3 minutes (adjustable for each reminder) would hold the restart until the break is over, then count down again from the full time.
+- **Full-screen break alarm**: a sound or a notification is easy to ignore. Some people would rather have the whole screen tell them to stop: a calm full-screen alarm that stays until they press a button (for example "Start break"), which then starts that reminder's break (and its cooldown). It would be a choice for each reminder, alongside the sound.
+
+### Technical ideas
+
 The code already has places for these:
 
 - **Idle detection**: use Electron's `powerMonitor` to call `pauseAll()` / `resumeAll()` in `timers.ts` when you step away.
 - **Spotify detection**: check what's playing via `osascript`, for example to hold reminders during calls or focus music. This would go in a new `src/main/integrations/` folder.
-- **Full-screen break overlay**: listen to the timer engine's `fired` event (next to the notifier in `main/index.ts`) and show a gentle full-screen window.
+- **Full-screen break alarm** (above): listen to the timer engine's `fired` event (next to the notifier in `main/index.ts`) and show a full-screen window.
+- **Cooldown period** (above): a new `cooldown` status in `timers.ts`, between the reminder firing and the next countdown starting.
 
 ## License
 
