@@ -142,6 +142,7 @@ Short usability sessions with a few people pointed to these gaps:
 - **Cooldown period**: after a reminder like Stand up or Take a walk goes off, people get up and go somewhere. Right now the timer restarts straight away, so the next countdown starts while they're still away. A cooldown of about 2–3 minutes (adjustable for each reminder) would hold the restart until the break is over, then count down again from the full time.
 - **Full-screen break alarm**: a sound or a notification is easy to ignore. Some people would rather have the whole screen tell them to stop: a calm full-screen alarm that stays until they press a button (for example "Start break"), which then starts that reminder's break (and its cooldown). It would be a choice for each reminder, alongside the sound.
 - **Rename the built-in reminders**: today you can rename your own reminders but not Stand up, Water and Eye break. People want to use their own words (for example "Walk around" instead of "Stand up"), so the built-in names should be editable too, with a way back to the original name.
+- **Restart: automatic or manual**: today every reminder restarts by itself the moment it goes off. Each reminder should get a choice: **Automatic** (as now, optionally after the cooldown) or **Manual**, where the reminder waits with ▶ after it goes off and only starts counting again when you press start, for example once you're back at your desk. Manual restart pairs with the full-screen alarm and the cooldown: you decide when the break is over.
 
 ### Technical ideas
 
