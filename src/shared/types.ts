@@ -1,6 +1,7 @@
 // Shapes and names shared by the main process (engine) and the panel (UI).
 
-export type TimerStatus = 'running' | 'paused' | 'stopped'
+/** cooldown: the reminder just went off and its break is running; the next countdown starts after it. */
+export type TimerStatus = 'running' | 'paused' | 'stopped' | 'cooldown'
 export type TimerAction = 'start' | 'pause' | 'reset' | 'snooze'
 
 /** Otium's own sounds (made by scripts/make-sounds.py), plus silence. */
@@ -91,12 +92,14 @@ export interface Reminder {
   icon: IconId
   /** Start counting by itself when Otium opens (e.g. at login). Otherwise it waits for ▶. */
   autoStart: boolean
+  /** Minutes of break after it goes off before the next countdown starts (0 = restart straight away). */
+  cooldown: number
 }
 
 export const BUILT_IN_REMINDERS: Reminder[] = [
-  { id: 'stand', label: 'Stand up', minutes: 45, enabled: true, builtIn: true, sound: 'rise', icon: 'stand', autoStart: true },
-  { id: 'water', label: 'Water', minutes: 60, enabled: true, builtIn: true, sound: 'droplet', icon: 'water', autoStart: true },
-  { id: 'eyes', label: 'Eye break', minutes: 20, enabled: true, builtIn: true, sound: 'bowl', icon: 'eye', autoStart: true }
+  { id: 'stand', label: 'Stand up', minutes: 45, enabled: true, builtIn: true, sound: 'rise', icon: 'stand', autoStart: true, cooldown: 3 },
+  { id: 'water', label: 'Water', minutes: 60, enabled: true, builtIn: true, sound: 'droplet', icon: 'water', autoStart: true, cooldown: 0 },
+  { id: 'eyes', label: 'Eye break', minutes: 20, enabled: true, builtIn: true, sound: 'bowl', icon: 'eye', autoStart: true, cooldown: 0 }
 ]
 
 /** Notification text for the built-in reminders. Custom ones use their name. */
@@ -111,6 +114,9 @@ export const MAX_MINUTES = 240
 export const MAX_REMINDERS = 10
 export const MAX_LABEL_LENGTH = 30
 export const SNOOZE_MINUTES = 5
+/** Cooldown choices in Edit reminders, in minutes (0 = off). Kept within SNOOZE_OFFER_MS. */
+export const COOLDOWN_CHOICES = [0, 1, 2, 3, 4, 5, 10] as const
+export const MAX_COOLDOWN = 10
 /** How long after a reminder the panel keeps offering "Snooze". */
 export const SNOOZE_OFFER_MS = 10 * 60 * 1000
 
@@ -123,10 +129,12 @@ export interface TimerSnapshot {
   status: TimerStatus
   /** Full reminder length, in ms. */
   durationMs: number
-  /** Length of the current countdown (the full length, or 5 min when snoozed). */
+  /** Break after it goes off, in ms (0 = none). */
+  cooldownMs: number
+  /** Length of the current countdown (the full length, 5 min when snoozed, or the break during cooldown). */
   cycleMs: number
   remainingMs: number
-  /** When it will go off (epoch ms), only while running. */
+  /** When it will go off, or when its break ends (epoch ms); only while running or in cooldown. */
   endsAt: number | null
   snoozed: boolean
   /** When it last went off (epoch ms). */

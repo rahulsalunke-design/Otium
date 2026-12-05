@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  COOLDOWN_CHOICES,
   DEFAULT_ICON,
   DEFAULT_SOUND,
   ICONS,
@@ -195,7 +196,8 @@ export function ReminderEditor() {
         builtIn: false,
         sound: DEFAULT_SOUND,
         icon: DEFAULT_ICON,
-        autoStart: true // ticked by default, like the built-in reminders
+        autoStart: true, // ticked by default, like the built-in reminders
+        cooldown: 0
       }
     ])
     setOpenId(id)
@@ -306,6 +308,28 @@ export function ReminderEditor() {
                 </button>
               </span>
             </div>
+
+            <div className="ed-line">
+              <span id={`cooldown-${d.id}`}>Cooldown</span>
+              <select
+                className="sound-select"
+                value={d.cooldown}
+                onChange={(e) => update(d.id, { cooldown: Number(e.target.value) })}
+                aria-labelledby={`cooldown-${d.id}`}
+                aria-describedby={`cooldown-hint-${d.id}`}
+              >
+                {COOLDOWN_CHOICES.map((m) => (
+                  <option key={m} value={m}>
+                    {m === 0 ? 'Off' : `${m} min`}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="ed-hint" id={`cooldown-hint-${d.id}`}>
+              {d.cooldown === 0
+                ? 'Counts down again as soon as it goes off.'
+                : `After it goes off, waits ${d.cooldown} min for your break, then counts down again.`}
+            </p>
 
             <div className="ed-line">
               <span>Sound</span>

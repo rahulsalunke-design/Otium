@@ -12,17 +12,19 @@ interface TimerState {
   icon: IconId
   status: TimerStatus
   durationMs: number
+  /** Break after it goes off before counting again (0 = none). */
+  cooldownMs: number
   cycleMs: number
   /** Time left when paused or stopped. */
   remainingMs: number
-  /** Absolute end time while running. Storing the end time (not a counter) keeps it accurate across sleep. */
+  /** Absolute end time while running (or end of the break in cooldown). Storing the end time (not a counter) keeps it accurate across sleep. */
   endsAt: number | null
   snoozed: boolean
   lastFiredAt: number | null
 }
 
 interface TimerEvents {
-  /** A countdown reached zero. The timer has already restarted. */
+  /** A countdown reached zero. The timer has already restarted (or started its cooldown break). */
   fired: [timer: TimerSnapshot, wasSnooze: boolean]
   /** Something changed, or a second passed. */
   change: [timers: TimerSnapshot[]]
@@ -80,6 +82,7 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
         existing.label = r.label
         existing.sound = r.sound
         existing.icon = r.icon
+        existing.cooldownMs = r.cooldown * MINUTE
         if (existing.durationMs !== durationMs) {
           existing.durationMs = durationMs
           this.restart(existing)
@@ -94,6 +97,7 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
           icon: r.icon,
           status: 'stopped',
           durationMs,
+          cooldownMs: r.cooldown * MINUTE,
           cycleMs: durationMs,
           remainingMs: durationMs,
           endsAt: null,
@@ -111,10 +115,12 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     this.changed()
   }
 
+  /** Starts or resumes. During a cooldown break, skips the rest of the break and starts the full countdown now. */
   start(id: string): void {
     const t = this.get(id)
     if (t.status === 'running') return
-    this.run(t)
+    if (t.status === 'cooldown') this.beginCycle(t, this.now())
+    else this.run(t)
     this.changed()
   }
 
@@ -167,14 +173,24 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     t.status = 'running'
   }
 
+  /** The full countdown, starting at `now` (after a reminder, or when a break ends). */
+  private beginCycle(t: TimerState, now: number): void {
+    t.cycleMs = t.durationMs
+    t.remainingMs = t.durationMs
+    t.endsAt = now + t.durationMs
+    t.status = 'running'
+    t.snoozed = false
+  }
+
   private restart(t: TimerState): void {
-    const wasRunning = t.status === 'running'
+    const wasRunning = t.status === 'running' || t.status === 'cooldown'
     t.cycleMs = t.durationMs
     t.remainingMs = t.durationMs
     t.snoozed = false
     t.lastFiredAt = null
     if (wasRunning) {
       t.endsAt = this.now() + t.durationMs
+      t.status = 'running'
     } else {
       t.endsAt = null
       t.status = 'stopped'
@@ -184,22 +200,34 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
   private tick(): void {
     const now = this.now()
     for (const t of this.timers.values()) {
-      if (t.status !== 'running' || t.endsAt === null || now < t.endsAt) continue
+      if (t.endsAt === null || now < t.endsAt) continue
+      if (t.status === 'cooldown') {
+        // The break is over: count down again, quietly.
+        this.beginCycle(t, now)
+        continue
+      }
+      if (t.status !== 'running') continue
       const wasSnooze = t.snoozed
-      // Auto-restart with the full length.
-      t.cycleMs = t.durationMs
-      t.remainingMs = t.durationMs
-      t.endsAt = now + t.durationMs
-      t.snoozed = false
       t.lastFiredAt = now
+      if (t.cooldownMs > 0) {
+        // Give the person time to take the break before the next countdown starts.
+        t.status = 'cooldown'
+        t.cycleMs = t.cooldownMs
+        t.remainingMs = t.cooldownMs
+        t.endsAt = now + t.cooldownMs
+        t.snoozed = false
+      } else {
+        // Auto-restart with the full length.
+        this.beginCycle(t, now)
+      }
       this.emit('fired', this.snap(t), wasSnooze)
     }
     this.changed()
   }
 
   private snap(t: TimerState): TimerSnapshot {
-    const remainingMs =
-      t.status === 'running' && t.endsAt !== null ? Math.max(0, t.endsAt - this.now()) : t.remainingMs
+    const counting = t.status === 'running' || t.status === 'cooldown'
+    const remainingMs = counting && t.endsAt !== null ? Math.max(0, t.endsAt - this.now()) : t.remainingMs
     return { ...t, remainingMs }
   }
 

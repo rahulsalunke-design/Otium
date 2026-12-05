@@ -8,6 +8,7 @@ import {
   DEFAULT_ICON,
   DEFAULT_SOUND,
   ICON_IDS,
+  MAX_COOLDOWN,
   MAX_LABEL_LENGTH,
   MAX_MINUTES,
   MAX_REMINDERS,
@@ -37,6 +38,12 @@ const ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/
 function cleanMinutes(value: unknown, fallback: number): number {
   const n = Math.round(Number(value))
   return Number.isFinite(n) ? Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, n)) : fallback
+}
+
+/** Whole minutes from 0 (no break) to MAX_COOLDOWN. Older saves have none: they get the default. */
+function cleanCooldown(value: unknown, fallback: number): number {
+  const n = Math.round(Number(value))
+  return value !== undefined && value !== null && Number.isFinite(n) ? Math.min(MAX_COOLDOWN, Math.max(0, n)) : fallback
 }
 
 /** Unknown or missing sounds (e.g. reminders saved before sounds existed) get the default. */
@@ -72,7 +79,8 @@ export function cleanReminders(input: unknown): Reminder[] {
       sound: cleanSound(saved?.sound, def.sound),
       icon: cleanIcon(saved?.icon, def.icon),
       // Older saves have no autoStart: those reminders keep starting on their own.
-      autoStart: saved?.autoStart !== false
+      autoStart: saved?.autoStart !== false,
+      cooldown: cleanCooldown(saved?.cooldown, def.cooldown)
     }
   })
 
@@ -90,7 +98,8 @@ export function cleanReminders(input: unknown): Reminder[] {
       builtIn: false,
       sound: cleanSound(item.sound, DEFAULT_SOUND),
       icon: cleanIcon(item.icon, DEFAULT_ICON),
-      autoStart: item.autoStart !== false
+      autoStart: item.autoStart !== false,
+      cooldown: cleanCooldown(item.cooldown, 0)
     })
   }
 

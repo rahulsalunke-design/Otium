@@ -1198,3 +1198,27 @@ select:focus-visible {
   font-size: 11px;
   color: var(--subtle);
 }
+
+/* One-line explanation under a setting (Cooldown) */
+.ed-hint {
+  margin: -4px 0 2px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--subtle);
+}
+
+/* Cooldown: the reminder went off and its break is running. The ring empties
+   over the break in a softer tone, so it reads as "resting", not "counting". */
+.lrow.is-cooldown .lring-fill,
+.glance-tile.is-cooldown .ring-fill {
+  stroke: var(--subtle);
+}
+
+.lrow.is-cooldown .lrow-time {
+  color: var(--muted);
+}
+
+.lrow-break {
+  font-weight: 600;
+  color: var(--accent);
+}

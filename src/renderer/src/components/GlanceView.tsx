@@ -31,14 +31,25 @@ export function GlanceView({ timers, onAction }: Props) {
 
 function GlanceTile({ timer: t, onAction }: { timer: TimerSnapshot; onAction: (a: TimerAction) => void }) {
   const running = t.status === 'running'
+  const cooldown = t.status === 'cooldown'
   const progress = progressOf(t)
-  const status = t.status === 'paused' ? 'Paused' : t.status === 'stopped' ? 'Stopped' : formatMinutes(t.remainingMs)
-  const fired = recentlyFired(t)
+  const status =
+    t.status === 'paused'
+      ? 'Paused'
+      : t.status === 'stopped'
+        ? 'Stopped'
+        : cooldown
+          ? `Break · ${formatMinutes(t.remainingMs)}`
+          : formatMinutes(t.remainingMs)
+  // During the break, show the break time rather than Snooze.
+  const fired = recentlyFired(t) && !cooldown
 
   return (
     <section
-      className={`glance-tile ${running ? '' : 'is-idle'}`}
-      aria-label={`${t.label}, ${running ? `${formatMinutes(t.remainingMs)} left` : status.toLowerCase()}`}
+      className={`glance-tile ${running || cooldown ? '' : 'is-idle'} ${cooldown ? 'is-cooldown' : ''}`}
+      aria-label={`${t.label}, ${
+        cooldown ? `on a break, ${formatMinutes(t.remainingMs)} left` : running ? `${formatMinutes(t.remainingMs)} left` : status.toLowerCase()
+      }`}
     >
       <div className="ring-wrap">
         <svg className="ring" viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
@@ -62,8 +73,8 @@ function GlanceTile({ timer: t, onAction }: { timer: TimerSnapshot; onAction: (a
           type="button"
           className="ring-action"
           onClick={() => onAction(running ? 'pause' : 'start')}
-          aria-label={`${running ? 'Pause' : 'Start'} ${t.label}`}
-          title={running ? 'Pause' : 'Start'}
+          aria-label={cooldown ? `End break and start ${t.label} now` : `${running ? 'Pause' : 'Start'} ${t.label}`}
+          title={cooldown ? 'End break, start now' : running ? 'Pause' : 'Start'}
         >
           {running ? <PauseIcon /> : <PlayIcon />}
         </button>
