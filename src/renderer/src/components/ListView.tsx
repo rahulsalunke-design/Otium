@@ -36,18 +36,20 @@ export function ListView({ timers, onAction }: Props) {
 
 function detailLine(t: TimerSnapshot): string {
   const minutes = Math.round(t.durationMs / 60_000)
+  if (t.status === 'cooldown') return `then every ${minutes} min`
   const prefix = t.status === 'paused' ? 'Paused · ' : t.status === 'stopped' ? 'Stopped · ' : t.snoozed ? 'Snoozed · ' : ''
   return `${prefix}every ${minutes} min`
 }
 
 function ListRow({ timer: t, onAction }: { timer: TimerSnapshot; onAction: (a: TimerAction) => void }) {
   const running = t.status === 'running'
+  const cooldown = t.status === 'cooldown'
   const offered = recentlyFired(t)
   const justFired = t.lastFiredAt !== null && Date.now() - t.lastFiredAt < GLOW_MS
 
   return (
     <section
-      className={`lrow ${running ? '' : 'is-idle'} ${offered ? 'is-offered' : ''} ${justFired ? 'just-fired' : ''}`}
+      className={`lrow ${running || cooldown ? '' : 'is-idle'} ${cooldown ? 'is-cooldown' : ''} ${offered ? 'is-offered' : ''} ${justFired ? 'just-fired' : ''}`}
       aria-label={t.label}
     >
       <span className="lring" aria-hidden="true">
@@ -73,7 +75,12 @@ function ListRow({ timer: t, onAction }: { timer: TimerSnapshot; onAction: (a: T
         {t.label}
       </span>
 
-      <span className="lrow-time" role="timer" aria-live="off">
+      <span
+        className="lrow-time"
+        role="timer"
+        aria-live="off"
+        aria-label={cooldown ? `Break, ${formatCountdown(t.remainingMs)} left` : undefined}
+      >
         {formatCountdown(t.remainingMs)}
       </span>
 
@@ -91,14 +98,15 @@ function ListRow({ timer: t, onAction }: { timer: TimerSnapshot; onAction: (a: T
           type="button"
           className="lrow-toggle"
           onClick={() => onAction(running ? 'pause' : 'start')}
-          aria-label={`${running ? 'Pause' : 'Start'} ${t.label}`}
-          title={running ? 'Pause' : 'Start'}
+          aria-label={cooldown ? `End break and start ${t.label} now` : `${running ? 'Pause' : 'Start'} ${t.label}`}
+          title={cooldown ? 'End break, start now' : running ? 'Pause' : 'Start'}
         >
           {running ? <PauseIcon /> : <PlayIcon />}
         </button>
       </div>
 
       <div className="lrow-detail">
+        {cooldown && <span className="lrow-break">Break</span>}
         <span>{detailLine(t)}</span>
         <span aria-hidden="true">·</span>
         <button

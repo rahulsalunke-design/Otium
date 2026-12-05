@@ -22,7 +22,7 @@ It comes with three built-in reminders:
 - **Water**: every 60 minutes
 - **Eye break (20-20-20)**: every 20 minutes. Look at something 20 feet away for 20 seconds.
 
-Click **✎ Edit reminders** in the panel's header to switch any of them off, change how often each one comes up, and **add your own** (for example "Stretch" every 30 minutes or "Take a walk" every 90), up to 10 reminders in total. Your own reminders can be renamed or deleted; the built-in ones can only be switched off. Each reminder is one compact line; click it to open its details (name, interval with − / +, sound, icon, delete) right there. Every change applies straight away, like macOS System Settings; switching a reminder off or deleting one shows a short **Undo**. Each reminder also has a **Start when Otium opens** checkbox (ticked by default). Otium opens when you log in, so untick it for a reminder you only want sometimes: it waits in your list, showing ▶ with its full time, until you press start. Reminders you add or switch on while using Otium start straight away. Everything is saved between launches.
+Click **✎ Edit reminders** in the panel's header to switch any of them off, change how often each one comes up, and **add your own** (for example "Stretch" every 30 minutes or "Take a walk" every 90), up to 10 reminders in total. Your own reminders can be renamed or deleted; the built-in ones can only be switched off. Each reminder is one compact line; click it to open its details (name, interval with − / +, cooldown, sound, icon, delete) right there. Every change applies straight away, like macOS System Settings; switching a reminder off or deleting one shows a short **Undo**. Each reminder also has a **Start when Otium opens** checkbox (ticked by default). Otium opens when you log in, so untick it for a reminder you only want sometimes: it waits in your list, showing ▶ with its full time, until you press start. Reminders you add or switch on while using Otium start straight away. Everything is saved between launches.
 
 Each reminder has an **icon** too: the built-in ones start with a standing person, a glass of water and an eye, and you can pick any of 21 icons (walk, breathe, coffee, medicine and more) for any reminder in Edit reminders.
 
@@ -41,7 +41,11 @@ Otium remembers which view you used last.
 - **Follow day**: Dawn until 11:00, Sage until 17:00, then Dusk.
 - **Glass background**: a frosted, see-through panel using macOS's own blur.
 
-Each switched-on reminder has its own timer with start, pause and reset. When a timer runs out, you get a macOS notification and the timer starts again by itself. If now isn't a good moment, **Snooze 5 min** (in the notification, or on the timer card for 10 minutes after a reminder).
+Each switched-on reminder has its own timer with start, pause and reset. When a timer runs out, you get a macOS notification and the timer starts again by itself.
+
+**Cooldown.** Each reminder can also have a **cooldown**: a short break after it goes off, before the next countdown starts, so the clock doesn't run while you're up and away. Set it in ✎ Edit reminders (Off, 1–5 or 10 minutes). Stand up has 3 minutes by default; the others start with it off. During the break the row shows **Break** with the time left and a softer grey ring; the notification says when the next countdown starts; press ▶ to end the break early and start counting now.
+
+If now isn't a good moment, **Snooze 5 min** (in the notification, or on the timer card for 10 minutes after a reminder).
 
 **Keyboard and VoiceOver.** Everything in the panel works without a mouse: Tab moves between controls (with a clear ring showing where you are), the arrow keys move between options in the List/Glance switch, the themes and the icons, and focus follows you when you open a screen, go back or delete a reminder. Undo stays for 10 seconds (longer while you hover or focus it), is read out by VoiceOver, and **⌘Z** works too.
 
@@ -139,7 +143,7 @@ Reminders and appearance are saved to `~/Library/Application Support/Otium/confi
 
 Short usability sessions with a few people pointed to these gaps:
 
-- **Cooldown period**: after a reminder like Stand up or Take a walk goes off, people get up and go somewhere. Right now the timer restarts straight away, so the next countdown starts while they're still away. A cooldown of about 2–3 minutes (adjustable for each reminder) would hold the restart until the break is over, then count down again from the full time.
+- ~~**Cooldown period**~~: **built** (see Cooldown above). After a reminder like Stand up goes off, the timer waits for a short break before counting down again.
 - **Full-screen break alarm**: a sound or a notification is easy to ignore. Some people would rather have the whole screen tell them to stop: a calm full-screen alarm that stays until they press a button (for example "Start break"), which then starts that reminder's break (and its cooldown). It would be a choice for each reminder, alongside the sound.
 - **Rename the built-in reminders**: today you can rename your own reminders but not Stand up, Water and Eye break. People want to use their own words (for example "Walk around" instead of "Stand up"), so the built-in names should be editable too, with a way back to the original name.
 - **Restart: automatic or manual**: today every reminder restarts by itself the moment it goes off. Each reminder should get a choice: **Automatic** (as now, optionally after the cooldown) or **Manual**, where the reminder waits with ▶ after it goes off and only starts counting again when you press start, for example once you're back at your desk. Manual restart pairs with the full-screen alarm and the cooldown: you decide when the break is over.
@@ -151,7 +155,6 @@ The code already has places for these:
 - **Idle detection**: use Electron's `powerMonitor` to call `pauseAll()` / `resumeAll()` in `timers.ts` when you step away.
 - **Spotify detection**: check what's playing via `osascript`, for example to hold reminders during calls or focus music. This would go in a new `src/main/integrations/` folder.
 - **Full-screen break alarm** (above): listen to the timer engine's `fired` event (next to the notifier in `main/index.ts`) and show a full-screen window.
-- **Cooldown period** (above): a new `cooldown` status in `timers.ts`, between the reminder firing and the next countdown starting.
 
 ## License
 

@@ -9,9 +9,14 @@ interface NotifierOptions {
 /** Built-in reminders have their own wording; custom ones use their name. */
 function copyFor(timer: TimerSnapshot): { title: string; body: string } {
   const builtIn = timer.builtIn ? BUILT_IN_COPY[timer.id] : undefined
-  if (builtIn) return builtIn
   const minutes = Math.round(timer.durationMs / 60_000)
-  return { title: timer.label, body: `It's been ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.` }
+  const copy = builtIn ?? { title: timer.label, body: `It's been ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.` }
+  // With a cooldown, say when the next countdown starts so there's no rush.
+  const breakMin = Math.round(timer.cooldownMs / 60_000)
+  if (timer.status === 'cooldown' && breakMin > 0) {
+    return { ...copy, body: `${copy.body} The next countdown starts in ${breakMin} min.` }
+  }
+  return copy
 }
 
 /** Shows the macOS notification when a reminder goes off. */
