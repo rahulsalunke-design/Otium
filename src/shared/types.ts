@@ -166,6 +166,7 @@ export interface OtiumApi {
   /** Saves the appearance and applies it. */
   setAppearance(appearance: Appearance): Promise<Appearance>
   previewSound(sound: SoundId): void
-  resizePanel(height: number): void
+  /** Fits the window to the panel; `animate` glides to the new height (used when switching views). */
+  resizePanel(height: number, animate?: boolean): void
   quit(): void
 }

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { TimerAction, TimerSnapshot } from '@shared/types'
 import { formatMinutes, progressOf, recentlyFired } from '../lib/time'
 import { PauseIcon, PlayIcon } from './Icons'
@@ -22,14 +23,14 @@ interface Props {
 export function GlanceView({ timers, onAction }: Props) {
   return (
     <div className="glance-grid">
-      {timers.map((t) => (
-        <GlanceTile key={t.id} timer={t} onAction={(action) => onAction(t.id, action)} />
+      {timers.map((t, i) => (
+        <GlanceTile key={t.id} index={i} timer={t} onAction={(action) => onAction(t.id, action)} />
       ))}
     </div>
   )
 }
 
-function GlanceTile({ timer: t, onAction }: { timer: TimerSnapshot; onAction: (a: TimerAction) => void }) {
+function GlanceTile({ timer: t, index, onAction }: { timer: TimerSnapshot; index: number; onAction: (a: TimerAction) => void }) {
   const running = t.status === 'running'
   const cooldown = t.status === 'cooldown'
   const progress = progressOf(t)
@@ -47,6 +48,7 @@ function GlanceTile({ timer: t, onAction }: { timer: TimerSnapshot; onAction: (a
   return (
     <section
       className={`glance-tile ${running || cooldown ? '' : 'is-idle'} ${cooldown ? 'is-cooldown' : ''}`}
+      style={{ '--i': index } as CSSProperties}
       aria-label={`${t.label}, ${
         cooldown ? `on a break, ${formatMinutes(t.remainingMs)} left` : running ? `${formatMinutes(t.remainingMs)} left` : status.toLowerCase()
       }`}
