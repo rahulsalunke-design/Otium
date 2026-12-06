@@ -488,7 +488,50 @@ select:focus-visible {
   }
 }
 
+/* Changing screen (timers ↔ Edit reminders / Appearance): the new screen
+   drifts a few pixels in, from the right going forward and from the left going
+   back, while fading up; the header's buttons and title fade across. Like a
+   macOS settings pane, not a page load. "backwards" hands control back once
+   it's done, so nothing stays transformed (the Undo toast relies on that). */
+.screen.is-moving-forward {
+  animation: screen-in-forward 220ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards;
+}
+
+.screen.is-moving-back {
+  animation: screen-in-back 220ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards;
+}
+
+.header.is-moving-forward > *,
+.header.is-moving-back > * {
+  animation: header-in 180ms ease-out backwards;
+}
+
+@keyframes screen-in-forward {
+  from {
+    opacity: 0.2;
+    transform: translateX(8px);
+  }
+}
+
+@keyframes screen-in-back {
+  from {
+    opacity: 0.2;
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes header-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .screen.is-moving-forward,
+  .screen.is-moving-back {
+    animation: header-in 160ms ease-out backwards;
+  }
+
   .view-toggle::before {
     transition: none;
   }
