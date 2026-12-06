@@ -31,7 +31,7 @@ Each reminder also has its own **sound**, picked from four calm sounds made for 
 The panel has two views, switched with the buttons at the top:
 
 - **List**: one compact row per reminder: a small ring gauge with its icon, the name, the exact countdown and pause/play. Every row has **↺ Reset** beside pause/play. Hover a row to see how often it repeats and a **Snooze 5 min** link; after a reminder goes off, its row stays open so Snooze is right there. A row glows briefly when its reminder goes off.
-- **Glance**: a compact grid of rings, one per reminder. Each ring empties like a clock as the time runs down, with its icon in the middle and the time left in minutes. Hover over a ring to pause or start it.
+- **Glance**: a compact grid of rings, one per reminder. Each ring empties like a clock as the time runs down, with its icon in the middle and the time left in minutes. Hover over a card and it lifts gently while its icon turns into pause or start.
 
 Switching views is animated: the highlight slides across, the new view's rows or rings settle in one after another, and the window glides to its new height (skipped if Reduce Motion is on in your Mac's Accessibility settings). Otium remembers which view you used last.
 

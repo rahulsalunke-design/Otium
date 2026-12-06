@@ -447,7 +447,9 @@ select:focus-visible {
 
 .view-swap.is-entering .lrow:not(.just-fired),
 .view-swap.is-entering .glance-tile {
-  animation: item-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* backwards: hidden during the stagger delay, then hands control back, so
+     hover effects (the Glance lift) still work after the entrance. */
+  animation: item-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(var(--i, 0) * 35ms);
 }
 
@@ -536,9 +538,12 @@ select:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  /* Room for the top row to lift on hover without its edge being cut off. */
+  padding-top: 3px;
 }
 
 .glance-tile {
+  --ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -548,6 +553,19 @@ select:focus-visible {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
+  transition:
+    transform 240ms var(--ease-soft),
+    box-shadow 240ms var(--ease-soft),
+    border-color 240ms var(--ease-soft);
+}
+
+/* Hovering a tile lifts it a touch, with a soft shadow, so it feels picked up
+   rather than switched on. */
+.glance-tile:hover,
+.glance-tile:has(.ring-action:focus-visible) {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.28);
 }
 
 .ring-wrap {
@@ -585,7 +603,11 @@ select:focus-visible {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  transition: opacity 120ms ease;
+  /* Icon and play/pause cross-fade and trade places with a gentle scale. */
+  transition:
+    opacity 220ms var(--ease-soft),
+    transform 260ms var(--ease-soft),
+    background-color 160ms ease;
 }
 
 .ring-icon {
@@ -597,21 +619,52 @@ select:focus-visible {
   color: var(--faint);
 }
 
-/* Play/pause appears in place of the icon on hover or keyboard focus. */
+/* Play/pause appears in place of the icon when you hover the tile (or tab to it). */
 .ring-action {
   opacity: 0;
+  transform: scale(0.82);
   color: var(--accent);
   background: var(--accent-soft);
 }
 
-.ring-wrap:hover .ring-icon,
-.ring-wrap:has(.ring-action:focus-visible) .ring-icon {
+.glance-tile:hover .ring-icon,
+.glance-tile:has(.ring-action:focus-visible) .ring-icon {
   opacity: 0;
+  transform: scale(0.82);
 }
 
-.ring-wrap:hover .ring-action,
+.glance-tile:hover .ring-action,
 .ring-action:focus-visible {
   opacity: 1;
+  transform: scale(1);
+}
+
+/* Pointing right at the button deepens it a little. */
+.ring-action:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.ring-action:active {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glance-tile,
+  .ring-icon,
+  .ring-action {
+    transition: opacity 120ms ease;
+  }
+
+  .glance-tile:hover,
+  .glance-tile:has(.ring-action:focus-visible),
+  .ring-action,
+  .glance-tile:hover .ring-icon,
+  .glance-tile:has(.ring-action:focus-visible) .ring-icon,
+  .glance-tile:hover .ring-action,
+  .ring-action:focus-visible,
+  .ring-action:active {
+    transform: none;
+  }
 }
 
 .glance-label {
