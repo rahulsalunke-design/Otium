@@ -35,6 +35,8 @@ The panel has two views, switched with the buttons at the top:
 
 Switching views is animated: the highlight slides across, the new view's rows or rings settle in one after another, and the window glides to its new height (skipped if Reduce Motion is on in your Mac's Accessibility settings). Otium remembers which view you used last.
 
+Moving between the timers, Edit reminders and Appearance is animated too: the new screen drifts in a few pixels (from the right going in, from the left coming back) while the header fades across and the window glides to its new height.
+
 **Appearance** (the palette button in the header) changes the look straight away:
 
 - **Theme**: Sage (default), Dusk, Dawn, Travertine, Tide or Graphite. Each has a light and a dark version and follows your Mac's appearance.

@@ -60,6 +60,14 @@ export function App() {
   const glideTimer = useRef<number | undefined>(undefined)
   /** Counts List ↔ Glance switches; the new view animates in after the first. */
   const [switches, setSwitches] = useState(0)
+  /**
+   * How the last screen change went, for its slide: forward (into Edit
+   * reminders or Appearance) or back to the timers. null until the first change,
+   * so nothing animates when the panel first appears.
+   */
+  const [screenMove, setScreenMove] = useState<'forward' | 'back' | null>(null)
+  /** Which change happened last, so returning to the timers slides without also replaying the List/Glance stagger. */
+  const lastChange = useRef<'view' | 'screen'>('view')
 
   useEffect(() => {
     window.otium.getAppearance().then(setAppearance)
@@ -117,16 +125,31 @@ export function App() {
     else (cameFrom.current === 'appearance' ? paletteRef : editRef).current?.focus()
   }, [view])
 
+  /** Lets the window glide to its new height for the next half second. */
+  const glideNextResize = () => {
+    glideResize.current = true
+    window.clearTimeout(glideTimer.current)
+    glideTimer.current = window.setTimeout(() => (glideResize.current = false), 500)
+  }
+
+  /** Changes screen with a short slide: in from the right going forward, from the left going back. */
+  const goTo = (next: View) => {
+    if (next === view) return
+    lastChange.current = 'screen'
+    setScreenMove(next === 'timers' ? 'back' : 'forward')
+    glideNextResize()
+    setView(next)
+  }
+
   const goBack = () => {
     cameFrom.current = view
-    setView('timers')
+    goTo('timers')
   }
 
   const choosePanelView = (next: PanelView) => {
     if (next === panelView) return
-    glideResize.current = true
-    window.clearTimeout(glideTimer.current)
-    glideTimer.current = window.setTimeout(() => (glideResize.current = false), 500)
+    lastChange.current = 'view'
+    glideNextResize()
     setSwitches((n) => n + 1)
     setPanelView(next)
     savePanelView(next)
@@ -207,7 +230,7 @@ export function App() {
             type="button"
             className="icon-button"
             ref={editRef}
-            onClick={() => setView('edit')}
+            onClick={() => goTo('edit')}
             aria-label="Edit reminders"
             title="Edit reminders"
           >
@@ -217,7 +240,7 @@ export function App() {
             type="button"
             className="icon-button"
             ref={paletteRef}
-            onClick={() => setView('appearance')}
+            onClick={() => goTo('appearance')}
             aria-label="Appearance"
             title="Appearance"
           >
@@ -231,37 +254,43 @@ export function App() {
 
   return (
     <div className="panel">
-      <header className="header" ref={headerRef}>
+      <header className={`header ${screenMove ? `is-moving-${screenMove}` : ''}`} ref={headerRef}>
         {header}
       </header>
 
       <main className="scroll">
         <div className="content" ref={contentRef}>
-          {view === 'edit' ? (
-            <ReminderEditor />
-          ) : view === 'appearance' ? (
-            <div className="appearance-card">
-              <AppearanceSection value={appearance} onChange={changeAppearance} />
-              <p className="hint">Changes apply straight away.</p>
-            </div>
-          ) : timers === null ? null : timers.length === 0 ? (
-            <div className="empty">
-              <p className="empty-title">All reminders are off</p>
-              <p className="empty-body">Switch some on, or add your own.</p>
-              <button type="button" className="button" onClick={() => setView('edit')}>
-                Edit reminders
-              </button>
-            </div>
-          ) : (
-            // Keyed by view, so switching mounts the new one and its entrance animation plays.
-            <div key={panelView} className={`view-swap ${switches > 0 ? 'is-entering' : ''}`}>
-              {panelView === 'glance' ? (
-                <GlanceView timers={timers} onAction={(id, action) => window.otium.timerAction(id, action)} />
-              ) : (
-                <ListView timers={timers} onAction={(id, action) => window.otium.timerAction(id, action)} />
-              )}
-            </div>
-          )}
+          {/* Keyed by screen, so each change mounts the new screen and its slide plays. */}
+          <div key={view} className={`screen ${screenMove ? `is-moving-${screenMove}` : ''}`}>
+            {view === 'edit' ? (
+              <ReminderEditor />
+            ) : view === 'appearance' ? (
+              <div className="appearance-card">
+                <AppearanceSection value={appearance} onChange={changeAppearance} />
+                <p className="hint">Changes apply straight away.</p>
+              </div>
+            ) : timers === null ? null : timers.length === 0 ? (
+              <div className="empty">
+                <p className="empty-title">All reminders are off</p>
+                <p className="empty-body">Switch some on, or add your own.</p>
+                <button type="button" className="button" onClick={() => goTo('edit')}>
+                  Edit reminders
+                </button>
+              </div>
+            ) : (
+              // Keyed by view, so switching mounts the new one and its entrance animation plays.
+              <div
+                key={panelView}
+                className={`view-swap ${switches > 0 && lastChange.current === 'view' ? 'is-entering' : ''}`}
+              >
+                {panelView === 'glance' ? (
+                  <GlanceView timers={timers} onAction={(id, action) => window.otium.timerAction(id, action)} />
+                ) : (
+                  <ListView timers={timers} onAction={(id, action) => window.otium.timerAction(id, action)} />
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </main>
     </div>
