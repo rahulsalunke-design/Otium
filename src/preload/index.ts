@@ -15,7 +15,7 @@ const api: OtiumApi = {
   previewSound: (sound) => ipcRenderer.send(IPC.previewSound, sound),
   getAppearance: () => ipcRenderer.invoke(IPC.getAppearance),
   setAppearance: (appearance) => ipcRenderer.invoke(IPC.setAppearance, appearance),
-  resizePanel: (height) => ipcRenderer.send(IPC.resizePanel, height),
+  resizePanel: (height, animate) => ipcRenderer.send(IPC.resizePanel, height, animate === true),
   quit: () => ipcRenderer.send(IPC.quit)
 }
 

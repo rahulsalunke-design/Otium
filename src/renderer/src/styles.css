@@ -389,6 +389,7 @@ select:focus-visible {
 }
 
 .view-toggle {
+  position: relative;
   display: flex;
   padding: 2px;
   margin-right: 4px;
@@ -410,10 +411,91 @@ select:focus-visible {
   color: var(--text);
 }
 
+.view-toggle button {
+  position: relative;
+  z-index: 1;
+}
+
 .view-toggle button.is-selected {
-  background: var(--surface);
   color: var(--text);
+}
+
+/* The white "thumb" behind the chosen view slides across, instead of jumping. */
+.view-toggle::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: transform 280ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.view-toggle[data-view='glance']::before {
+  transform: translateX(26px);
+}
+
+/* Switching List ↔ Glance: the new view fades in, and its rows or tiles
+   settle into place one after another (a short stagger), while the window
+   glides to its new height. */
+.view-swap.is-entering {
+  animation: view-in 220ms ease-out both;
+}
+
+.view-swap.is-entering .lrow:not(.just-fired),
+.view-swap.is-entering .glance-tile {
+  animation: item-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+.view-swap.is-entering .glance-tile {
+  animation-name: tile-in;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-toggle::before {
+    transition: none;
+  }
+
+  .view-swap.is-entering,
+  .view-swap.is-entering .lrow,
+  .view-swap.is-entering .glance-tile {
+    animation: none;
+  }
 }
 
 

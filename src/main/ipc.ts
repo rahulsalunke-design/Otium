@@ -37,11 +37,13 @@ export function registerIpc(engine: TimerEngine, panel: BrowserWindow): void {
     if (SOUND_IDS.includes(sound as SoundId)) playSound(sound as SoundId)
   })
 
-  ipcMain.on(IPC.resizePanel, (_e, height: unknown) => {
+  ipcMain.on(IPC.resizePanel, (_e, height: unknown, animate: unknown) => {
     const h = Math.round(Number(height))
     if (!Number.isFinite(h) || h < 100) return
     const [width] = panel.getContentSize()
-    panel.setContentSize(width, Math.min(h, MAX_PANEL_HEIGHT), false)
+    // macOS glides the window to its new height when asked (List ↔ Glance);
+    // other changes (opening a row, typing) resize straight away.
+    panel.setContentSize(width, Math.min(h, MAX_PANEL_HEIGHT), animate === true && panel.isVisible())
   })
 
   ipcMain.on(IPC.quit, () => app.quit())

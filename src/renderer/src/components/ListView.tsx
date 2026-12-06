@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { TimerAction, TimerSnapshot } from '@shared/types'
 import { formatCountdown, progressOf, recentlyFired } from '../lib/time'
 import { PauseIcon, PlayIcon, ResetIcon } from './Icons'
@@ -26,8 +27,8 @@ export function ListView({ timers, onAction }: Props) {
   return (
     <div className="list-wrap">
       <div className="list">
-        {timers.map((t) => (
-          <ListRow key={t.id} timer={t} onAction={(action) => onAction(t.id, action)} />
+        {timers.map((t, i) => (
+          <ListRow key={t.id} index={i} timer={t} onAction={(action) => onAction(t.id, action)} />
         ))}
       </div>
     </div>
@@ -41,7 +42,7 @@ function detailLine(t: TimerSnapshot): string {
   return `${prefix}every ${minutes} min`
 }
 
-function ListRow({ timer: t, onAction }: { timer: TimerSnapshot; onAction: (a: TimerAction) => void }) {
+function ListRow({ timer: t, index, onAction }: { timer: TimerSnapshot; index: number; onAction: (a: TimerAction) => void }) {
   const running = t.status === 'running'
   const cooldown = t.status === 'cooldown'
   const offered = recentlyFired(t)
@@ -51,6 +52,7 @@ function ListRow({ timer: t, onAction }: { timer: TimerSnapshot; onAction: (a: T
     <section
       className={`lrow ${running || cooldown ? '' : 'is-idle'} ${cooldown ? 'is-cooldown' : ''} ${offered ? 'is-offered' : ''} ${justFired ? 'just-fired' : ''}`}
       aria-label={t.label}
+      style={{ '--i': index } as CSSProperties}
     >
       <span className="lring" aria-hidden="true">
         <svg className="lring-gauge" viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">

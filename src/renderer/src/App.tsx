@@ -55,6 +55,11 @@ export function App() {
   /** The screen we last came back from, so focus returns to the button that opened it. */
   const cameFrom = useRef<View>('timers')
   const firstRender = useRef(true)
+  /** Set briefly after switching List ↔ Glance, so the window glides to its new height. */
+  const glideResize = useRef(false)
+  const glideTimer = useRef<number | undefined>(undefined)
+  /** Counts List ↔ Glance switches; the new view animates in after the first. */
+  const [switches, setSwitches] = useState(0)
 
   useEffect(() => {
     window.otium.getAppearance().then(setAppearance)
@@ -83,7 +88,10 @@ export function App() {
     const parts = [headerRef.current, contentRef.current]
     if (parts.some((el) => !el)) return
     const report = () =>
-      window.otium.resizePanel(parts.reduce((sum, el) => sum + (el?.offsetHeight ?? 0), 0))
+      window.otium.resizePanel(
+        parts.reduce((sum, el) => sum + (el?.offsetHeight ?? 0), 0),
+        glideResize.current
+      )
     const observer = new ResizeObserver(report)
     parts.forEach((el) => observer.observe(el!))
     return () => observer.disconnect()
@@ -115,12 +123,17 @@ export function App() {
   }
 
   const choosePanelView = (next: PanelView) => {
+    if (next === panelView) return
+    glideResize.current = true
+    window.clearTimeout(glideTimer.current)
+    glideTimer.current = window.setTimeout(() => (glideResize.current = false), 500)
+    setSwitches((n) => n + 1)
     setPanelView(next)
     savePanelView(next)
   }
 
   const viewToggle = (
-    <div className="view-toggle" role="radiogroup" aria-label="View" onKeyDown={radioKeyDown}>
+    <div className="view-toggle" data-view={panelView} role="radiogroup" aria-label="View" onKeyDown={radioKeyDown}>
       <button
         type="button"
         role="radio"
@@ -239,10 +252,15 @@ export function App() {
                 Edit reminders
               </button>
             </div>
-          ) : panelView === 'glance' ? (
-            <GlanceView timers={timers} onAction={(id, action) => window.otium.timerAction(id, action)} />
           ) : (
-            <ListView timers={timers} onAction={(id, action) => window.otium.timerAction(id, action)} />
+            // Keyed by view, so switching mounts the new one and its entrance animation plays.
+            <div key={panelView} className={`view-swap ${switches > 0 ? 'is-entering' : ''}`}>
+              {panelView === 'glance' ? (
+                <GlanceView timers={timers} onAction={(id, action) => window.otium.timerAction(id, action)} />
+              ) : (
+                <ListView timers={timers} onAction={(id, action) => window.otium.timerAction(id, action)} />
+              )}
+            </div>
           )}
         </div>
       </main>
