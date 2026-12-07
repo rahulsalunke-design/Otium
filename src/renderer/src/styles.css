@@ -1387,16 +1387,96 @@ select:focus-visible {
 
 /* Cooldown: the reminder went off and its break is running. The ring empties
    over the break in a softer tone, so it reads as "resting", not "counting". */
+/* On a break (cooldown): the row or card takes a soft green wash and an
+   "On break" pill, so rest reads differently from a normal countdown. */
+.lrow.is-cooldown,
+.glance-tile.is-cooldown {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.lrow.is-cooldown:hover,
+.lrow.is-cooldown:focus-within {
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+}
+
+.glance-tile.is-cooldown {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+}
+
+/* The ring turns into a circle of dots that slowly breathes in and out:
+   resting, not counting down. (pathLength 100 on the track, so the dots
+   space out evenly all the way round.) */
 .lrow.is-cooldown .lring-fill,
 .glance-tile.is-cooldown .ring-fill {
-  stroke: var(--subtle);
+  display: none;
 }
 
-.lrow.is-cooldown .lrow-time {
-  color: var(--muted);
+.lrow.is-cooldown .lring-track,
+.glance-tile.is-cooldown .ring-track {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 0 6.25; /* 16 dots */
 }
 
-.lrow-break {
+.glance-tile.is-cooldown .ring-track {
+  stroke-dasharray: 0 4.1667; /* 24 dots */
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.lrow.is-cooldown .lring-gauge,
+.glance-tile.is-cooldown .ring {
+  animation: breathe 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lrow.is-cooldown .lring-gauge,
+  .glance-tile.is-cooldown .ring {
+    animation: none;
+  }
+}
+
+.lrow.is-cooldown .lrow-time,
+.lrow.is-cooldown .lrow-detail,
+.glance-tile.is-cooldown .glance-time {
+  color: var(--accent-hover);
+}
+
+.lrow-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lrow-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.break-pill {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 10px;
   font-weight: 600;
-  color: var(--accent);
+  line-height: 14px;
+}
+
+.glance-time .break-pill {
+  margin-right: 5px;
+}
+
+.glance-tile.is-cooldown .glance-time {
+  white-space: nowrap;
 }

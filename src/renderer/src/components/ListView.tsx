@@ -38,11 +38,23 @@ export function ListView({ timers, onAction }: Props) {
 function detailLine(t: TimerSnapshot): string {
   const minutes = Math.round(t.durationMs / 60_000)
   if (t.status === 'cooldown') return `then every ${minutes} min`
-  const prefix = t.status === 'paused' ? 'Paused · ' : t.status === 'stopped' ? 'Stopped · ' : t.snoozed ? 'Snoozed · ' : ''
-  return `${prefix}every ${minutes} min`
+  const prefix =
+    t.status === 'paused' ? 'Paused · ' : t.status === 'stopped' ? 'Stopped · ' : t.snoozed ? 'Snoozed · ' : ''
+  // Show the cooldown before it happens, so it's clear it's set.
+  const breakMin = Math.round(t.cooldownMs / 60_000)
+  const cooldown = breakMin > 0 ? ` + ${breakMin} min break` : ''
+  return `${prefix}every ${minutes} min${cooldown}`
 }
 
-function ListRow({ timer: t, index, onAction }: { timer: TimerSnapshot; index: number; onAction: (a: TimerAction) => void }) {
+function ListRow({
+  timer: t,
+  index,
+  onAction
+}: {
+  timer: TimerSnapshot
+  index: number
+  onAction: (a: TimerAction) => void
+}) {
   const running = t.status === 'running'
   const cooldown = t.status === 'cooldown'
   const offered = recentlyFired(t)
@@ -56,7 +68,14 @@ function ListRow({ timer: t, index, onAction }: { timer: TimerSnapshot; index: n
     >
       <span className="lring" aria-hidden="true">
         <svg className="lring-gauge" viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
-          <circle className="lring-track" cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} strokeWidth={STROKE} />
+          <circle
+            className="lring-track"
+            cx={SIZE / 2}
+            cy={SIZE / 2}
+            r={RADIUS}
+            strokeWidth={STROKE}
+            pathLength={100}
+          />
           <circle
             className="lring-fill"
             cx={SIZE / 2}
@@ -74,7 +93,8 @@ function ListRow({ timer: t, index, onAction }: { timer: TimerSnapshot; index: n
       </span>
 
       <span className="lrow-name" title={t.label}>
-        {t.label}
+        <span className="lrow-name-text">{t.label}</span>
+        {cooldown && <span className="break-pill">On break</span>}
       </span>
 
       <span
@@ -108,7 +128,6 @@ function ListRow({ timer: t, index, onAction }: { timer: TimerSnapshot; index: n
       </div>
 
       <div className="lrow-detail">
-        {cooldown && <span className="lrow-break">Break</span>}
         <span>{detailLine(t)}</span>
         <span aria-hidden="true">·</span>
         <button
