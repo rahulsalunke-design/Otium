@@ -30,7 +30,15 @@ export function GlanceView({ timers, onAction }: Props) {
   )
 }
 
-function GlanceTile({ timer: t, index, onAction }: { timer: TimerSnapshot; index: number; onAction: (a: TimerAction) => void }) {
+function GlanceTile({
+  timer: t,
+  index,
+  onAction
+}: {
+  timer: TimerSnapshot
+  index: number
+  onAction: (a: TimerAction) => void
+}) {
   const running = t.status === 'running'
   const cooldown = t.status === 'cooldown'
   const progress = progressOf(t)
@@ -50,12 +58,16 @@ function GlanceTile({ timer: t, index, onAction }: { timer: TimerSnapshot; index
       className={`glance-tile ${running || cooldown ? '' : 'is-idle'} ${cooldown ? 'is-cooldown' : ''}`}
       style={{ '--i': index } as CSSProperties}
       aria-label={`${t.label}, ${
-        cooldown ? `on a break, ${formatMinutes(t.remainingMs)} left` : running ? `${formatMinutes(t.remainingMs)} left` : status.toLowerCase()
+        cooldown
+          ? `on a break, ${formatMinutes(t.remainingMs)} left`
+          : running
+            ? `${formatMinutes(t.remainingMs)} left`
+            : status.toLowerCase()
       }`}
     >
       <div className="ring-wrap">
         <svg className="ring" viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
-          <circle className="ring-track" cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} strokeWidth={STROKE} />
+          <circle className="ring-track" cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} strokeWidth={STROKE} pathLength={100} />
           <circle
             className="ring-fill"
             cx={SIZE / 2}
@@ -82,7 +94,12 @@ function GlanceTile({ timer: t, index, onAction }: { timer: TimerSnapshot; index
         </button>
       </div>
 
-      <div className="glance-label" title={t.label}>
+      <div
+        className="glance-label"
+        title={
+          t.cooldownMs > 0 ? `${t.label}: ${Math.round(t.cooldownMs / 60_000)} min break after it goes off` : t.label
+        }
+      >
         {t.label}
       </div>
       {fired ? (
@@ -90,7 +107,10 @@ function GlanceTile({ timer: t, index, onAction }: { timer: TimerSnapshot; index
           Snooze
         </button>
       ) : (
-        <div className="glance-time">{status}</div>
+        <div className="glance-time">
+          {cooldown && <span className="break-pill">Break</span>}
+          {cooldown ? formatMinutes(t.remainingMs) : status}
+        </div>
       )}
     </section>
   )

@@ -45,7 +45,7 @@ Moving between the timers, Edit reminders and Appearance is animated too: the ne
 
 Each switched-on reminder has its own timer with start, pause and reset. When a timer runs out, you get a macOS notification and the timer starts again by itself.
 
-**Cooldown.** Each reminder can also have a **cooldown**: a short break after it goes off, before the next countdown starts, so the clock doesn't run while you're up and away. Set it in ✎ Edit reminders (Off, 1–5 or 10 minutes). Stand up has 3 minutes by default; the others start with it off. During the break the row shows **Break** with the time left and a softer grey ring; the notification says when the next countdown starts; press ▶ to end the break early and start counting now.
+**Cooldown.** Each reminder can also have a **cooldown**: a short break after it goes off, before the next countdown starts, so the clock doesn't run while you're up and away. Set it in ✎ Edit reminders (Off, 1–5 or 10 minutes). Stand up has 3 minutes by default; the others start with it off. Before it goes off, the row says so ("every 25 min + 2 min break"). During the break the row or card takes a soft tint of your theme colour with an **On break** pill (**Break** in Glance view), and the ring turns into a circle of dots that slowly breathes in and out (still, if Reduce Motion is on), so resting looks different from counting down; the notification says when the next countdown starts; press ▶ to end the break early and start counting now.
 
 If now isn't a good moment, **Snooze 5 min** (in the notification, or on the timer card for 10 minutes after a reminder).
 
