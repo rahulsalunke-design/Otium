@@ -47,6 +47,8 @@ Each switched-on reminder has its own timer with start, pause and reset. When a 
 
 **Cooldown.** Each reminder can also have a **cooldown**: a short break after it goes off, before the next countdown starts, so the clock doesn't run while you're up and away. Set it in ✎ Edit reminders (Off, 1–5 or 10 minutes). Stand up has 3 minutes by default; the others start with it off. Before it goes off, the row says so ("every 25 min + 2 min break"). During the break the row or card takes a soft tint of your theme colour with an **On break** pill (**Break** in Glance view), and the ring turns into a circle of dots that slowly breathes in and out (still, if Reduce Motion is on), so resting looks different from counting down; the notification says when the next countdown starts; press ▶ to end the break early and start counting now.
 
+**Full-screen break.** For a reminder with a cooldown, tick **Full-screen break** in ✎ Edit reminders (off by default). When it goes off, a soft grey layer fades in over every screen, full-screen apps included, with the reminder's name, the breathing ring and a large countdown of the break. Press **Esc** or **Close** to put it away (the break carries on in the menu bar), or **End break, start now** to get straight back to work. It closes by itself when the break ends. It follows your Mac's light or dark mode.
+
 If now isn't a good moment, **Snooze 5 min** (in the notification, or on the timer card for 10 minutes after a reminder).
 
 **Keyboard and VoiceOver.** Everything in the panel works without a mouse: Tab moves between controls (with a clear ring showing where you are), the arrow keys move between options in the List/Glance switch, the themes and the icons, and focus follows you when you open a screen, go back or delete a reminder. Undo stays for 10 seconds (longer while you hover or focus it), is read out by VoiceOver, and **⌘Z** works too.
@@ -115,6 +117,7 @@ src/
 │   ├── index.ts           Startup: hides the dock icon, wires everything together
 │   ├── timers.ts          One timer per switched-on reminder (stores the end time, so sleep doesn't throw it off)
 │   ├── notifier.ts        macOS notifications and the Snooze button
+│   ├── breakScreen.ts     The full-screen break: one see-through window per display, closed by Esc or when the break ends
 │   ├── sounds.ts          Plays reminder sounds with macOS's built-in afplay
 │   ├── tray.ts            Menu bar icon and the panel window under it
 │   ├── store.ts           Saved reminders (electron-store), checked and cleaned on every save
@@ -146,7 +149,7 @@ Reminders and appearance are saved to `~/Library/Application Support/Otium/confi
 Short usability sessions with a few people pointed to these gaps:
 
 - ~~**Cooldown period**~~: **built** (see Cooldown above). After a reminder like Stand up goes off, the timer waits for a short break before counting down again.
-- **Full-screen break alarm**: a sound or a notification is easy to ignore. Some people would rather have the whole screen tell them to stop: a calm full-screen alarm that stays until they press a button (for example "Start break"), which then starts that reminder's break (and its cooldown). It would be a choice for each reminder, alongside the sound.
+- ~~**Full-screen break alarm**~~: **built** (see Full-screen break above), as a calm grey screen for the length of the cooldown rather than an alarm. Still to come: holding it back during video calls (see below). Original idea: a sound or a notification is easy to ignore. Some people would rather have the whole screen tell them to stop: a calm full-screen alarm that stays until they press a button (for example "Start break"), which then starts that reminder's break (and its cooldown). It would be a choice for each reminder, alongside the sound.
 - **Rename the built-in reminders**: today you can rename your own reminders but not Stand up, Water and Eye break. People want to use their own words (for example "Walk around" instead of "Stand up"), so the built-in names should be editable too, with a way back to the original name.
 - **Restart: automatic or manual**: today every reminder restarts by itself the moment it goes off. Each reminder should get a choice: **Automatic** (as now, optionally after the cooldown) or **Manual**, where the reminder waits with ▶ after it goes off and only starts counting again when you press start, for example once you're back at your desk. Manual restart pairs with the full-screen alarm and the cooldown: you decide when the break is over.
 
@@ -156,7 +159,7 @@ The code already has places for these:
 
 - **Idle detection**: use Electron's `powerMonitor` to call `pauseAll()` / `resumeAll()` in `timers.ts` when you step away.
 - **Spotify detection**: check what's playing via `osascript`, for example to hold reminders during calls or focus music. This would go in a new `src/main/integrations/` folder.
-- **Full-screen break alarm** (above): listen to the timer engine's `fired` event (next to the notifier in `main/index.ts`) and show a full-screen window.
+- **Not during calls**: before showing a full-screen break, check whether the microphone or camera is in use (CoreAudio's and CoreMediaIO's "is running somewhere" flags, read by a small native helper). That only says on or off, never listens, and needs no permission. During a call, fall back to the notification. It would go in `main/breakScreen.ts`.
 
 ## License
 

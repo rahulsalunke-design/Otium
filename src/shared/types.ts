@@ -94,12 +94,14 @@ export interface Reminder {
   autoStart: boolean
   /** Minutes of break after it goes off before the next countdown starts (0 = restart straight away). */
   cooldown: number
+  /** During the break, a soft grey layer covers the whole screen with the time left (needs a cooldown). */
+  fullScreen: boolean
 }
 
 export const BUILT_IN_REMINDERS: Reminder[] = [
-  { id: 'stand', label: 'Stand up', minutes: 45, enabled: true, builtIn: true, sound: 'rise', icon: 'stand', autoStart: true, cooldown: 3 },
-  { id: 'water', label: 'Water', minutes: 60, enabled: true, builtIn: true, sound: 'droplet', icon: 'water', autoStart: true, cooldown: 0 },
-  { id: 'eyes', label: 'Eye break', minutes: 20, enabled: true, builtIn: true, sound: 'bowl', icon: 'eye', autoStart: true, cooldown: 0 }
+  { id: 'stand', label: 'Stand up', minutes: 45, enabled: true, builtIn: true, sound: 'rise', icon: 'stand', autoStart: true, cooldown: 3, fullScreen: false },
+  { id: 'water', label: 'Water', minutes: 60, enabled: true, builtIn: true, sound: 'droplet', icon: 'water', autoStart: true, cooldown: 0, fullScreen: false },
+  { id: 'eyes', label: 'Eye break', minutes: 20, enabled: true, builtIn: true, sound: 'bowl', icon: 'eye', autoStart: true, cooldown: 0, fullScreen: false }
 ]
 
 /** Notification text for the built-in reminders. Custom ones use their name. */
@@ -152,6 +154,7 @@ export const IPC = {
   setAppearance: 'appearance:set',
   previewSound: 'sound:preview',
   resizePanel: 'panel:resize',
+  closeBreak: 'break:close',
   quit: 'app:quit'
 } as const
 
@@ -168,5 +171,7 @@ export interface OtiumApi {
   previewSound(sound: SoundId): void
   /** Fits the window to the panel; `animate` glides to the new height (used when switching views). */
   resizePanel(height: number, animate?: boolean): void
+  /** Closes the full-screen break (the break itself carries on in the menu bar). */
+  closeBreak(): void
   quit(): void
 }
