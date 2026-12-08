@@ -197,7 +197,8 @@ export function ReminderEditor() {
         sound: DEFAULT_SOUND,
         icon: DEFAULT_ICON,
         autoStart: true, // ticked by default, like the built-in reminders
-        cooldown: 0
+        cooldown: 0,
+        fullScreen: false
       }
     ])
     setOpenId(id)
@@ -330,6 +331,23 @@ export function ReminderEditor() {
                 ? 'Counts down again as soon as it goes off.'
                 : `After it goes off, waits ${d.cooldown} min for your break, then counts down again.`}
             </p>
+
+            {d.cooldown > 0 && (
+              <label className="ed-check">
+                <input
+                  type="checkbox"
+                  className="check"
+                  checked={d.fullScreen}
+                  onChange={(e) => update(d.id, { fullScreen: e.target.checked })}
+                />
+                <span className="ed-check-text">
+                  <span>Full-screen break</span>
+                  <span className="ed-check-hint">
+                    During the break, the screen turns soft grey with the time left. Press Esc to close it.
+                  </span>
+                </span>
+              </label>
+            )}
 
             <div className="ed-line">
               <span>Sound</span>

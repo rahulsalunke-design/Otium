@@ -80,7 +80,8 @@ export function cleanReminders(input: unknown): Reminder[] {
       icon: cleanIcon(saved?.icon, def.icon),
       // Older saves have no autoStart: those reminders keep starting on their own.
       autoStart: saved?.autoStart !== false,
-      cooldown: cleanCooldown(saved?.cooldown, def.cooldown)
+      cooldown: cleanCooldown(saved?.cooldown, def.cooldown),
+      fullScreen: saved?.fullScreen === true
     }
   })
 
@@ -99,7 +100,8 @@ export function cleanReminders(input: unknown): Reminder[] {
       sound: cleanSound(item.sound, DEFAULT_SOUND),
       icon: cleanIcon(item.icon, DEFAULT_ICON),
       autoStart: item.autoStart !== false,
-      cooldown: cleanCooldown(item.cooldown, 0)
+      cooldown: cleanCooldown(item.cooldown, 0),
+      fullScreen: item.fullScreen === true
     })
   }
 

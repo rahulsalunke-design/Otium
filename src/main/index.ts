@@ -6,6 +6,7 @@ import { registerIpc } from './ipc'
 import { getAppearance, getReminders } from './store'
 import { playSound } from './sounds'
 import { applyOpenAtLogin } from './login'
+import { setupBreakScreen } from './breakScreen'
 
 // Only one copy of Otium at a time.
 if (!app.requestSingleInstanceLock()) {
@@ -32,7 +33,7 @@ if (!app.requestSingleInstanceLock()) {
       notify(timer)
       playSound(timer.sound)
     })
-    // v2: a full-screen break overlay would also listen to 'fired' here.
+    setupBreakScreen(engine)
 
     registerIpc(engine, panel)
     setGlass(panel, getAppearance().glass)
