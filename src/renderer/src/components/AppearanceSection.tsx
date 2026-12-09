@@ -1,5 +1,6 @@
-import { THEMES, themeForTime, type Appearance, type ThemeChoice } from '@shared/types'
+import { PETS, THEMES, themeForTime, type Appearance, type PetId, type ThemeChoice } from '@shared/types'
 import { radioKeyDown } from '../lib/radioKeys'
+import { PetArt } from './PetArt'
 
 interface Props {
   value: Appearance
@@ -12,6 +13,11 @@ const label = (id: string) => THEMES.find((t) => t.id === id)?.label ?? id
 /** Theme swatches and Glass. Changes preview instantly; Save keeps them. */
 export function AppearanceSection({ value, onChange }: Props) {
   const set = (patch: Partial<Appearance>) => onChange({ ...value, ...patch })
+  // Picking a pet brings it out for a moment, so you can see it in place.
+  const pickPet = (pet: PetId) => {
+    set({ pet })
+    if (pet !== 'none') window.otium.previewPet()
+  }
 
   const option = (id: ThemeChoice, name: string, background: string, accent?: string) => (
     <button
@@ -59,6 +65,43 @@ export function AppearanceSection({ value, onChange }: Props) {
           onChange={(e) => set({ glass: e.target.checked })}
         />
       </label>
+
+      <div className="appear-sub" id="pet-label">
+        Break pet
+      </div>
+      <p className="hint" id="pet-hint">
+        A small friend pops up in the corner of your screen when a reminder goes off, and stays for the break.
+      </p>
+      <div
+        className="pet-grid"
+        role="radiogroup"
+        aria-labelledby="pet-label"
+        aria-describedby="pet-hint"
+        onKeyDown={radioKeyDown}
+      >
+        {PETS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="radio"
+            aria-checked={value.pet === p.id}
+            tabIndex={value.pet === p.id ? 0 : -1}
+            className={`pet-opt ${value.pet === p.id ? 'is-selected' : ''}`}
+            onClick={() => pickPet(p.id)}
+            title={'kind' in p ? `${p.label} the ${p.kind}` : 'No pet, just the notification'}
+          >
+            <span className="pet-opt-art">
+              {p.id === 'none' ? <span className="pet-none" aria-hidden="true" /> : <PetArt pet={p.id} size={40} animated={value.pet === p.id} />}
+            </span>
+            <span className="theme-name">{p.label}</span>
+          </button>
+        ))}
+      </div>
+      {value.pet !== 'none' && (
+        <button type="button" className="text-button pet-show" onClick={() => window.otium.previewPet()}>
+          Show me
+        </button>
+      )}
     </div>
   )
 }

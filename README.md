@@ -49,6 +49,8 @@ Each switched-on reminder has its own timer with start, pause and reset. When a 
 
 **Full-screen break.** Any reminder can have one: tick **Full-screen break** in ✎ Edit reminders (off by default). It lasts as long as the cooldown, so ticking it on a reminder with no cooldown sets a 1-minute one, and setting the cooldown back to Off unticks it. When it goes off, a soft grey layer fades in over every screen, full-screen apps included, with the reminder's name, the breathing ring and a large countdown of the break. Press **Esc** or **Close** to put it away (the break carries on in the menu bar), or **End break, start now** to get straight back to work. It closes by itself when the break ends. It follows your Mac's light or dark mode.
 
+**Break pet.** In **Appearance**, pick a small friend: Mochi the cat, Biscuit the puppy, Clover the bunny, Hoot the owl, Pip the penguin, Pebble, Sprout or Puff (or None, the default). When a reminder goes off, your pet pops up in the bottom-right corner of the screen with a speech bubble, stays for the break with the time left (or 30 seconds if there's no cooldown), then leaves. Click it or × to send it away sooner; it never takes your keyboard. Each pet blinks and has its own little habit: an ear flick, wagging tail, twitchy nose, head tilt, waddle, squish, swaying leaves or a doze. Reminders with a full-screen break use that instead. One pet for every reminder, so your own reminders get one too.
+
 If now isn't a good moment, **Snooze 5 min** (in the notification, or on the timer card for 10 minutes after a reminder).
 
 **Keyboard and VoiceOver.** Everything in the panel works without a mouse: Tab moves between controls (with a clear ring showing where you are), the arrow keys move between options in the List/Glance switch, the themes and the icons, and focus follows you when you open a screen, go back or delete a reminder. Undo stays for 10 seconds (longer while you hover or focus it), is read out by VoiceOver, and **⌘Z** works too.
@@ -118,6 +120,7 @@ src/
 │   ├── timers.ts          One timer per switched-on reminder (stores the end time, so sleep doesn't throw it off)
 │   ├── notifier.ts        macOS notifications and the Snooze button
 │   ├── breakScreen.ts     The full-screen break: one see-through window per display, closed by Esc or when the break ends
+│   ├── petWindow.ts       The break pet's small corner window (never takes the keyboard)
 │   ├── sounds.ts          Plays reminder sounds with macOS's built-in afplay
 │   ├── tray.ts            Menu bar icon and the panel window under it
 │   ├── store.ts           Saved reminders (electron-store), checked and cleaned on every save

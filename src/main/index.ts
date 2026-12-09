@@ -7,6 +7,7 @@ import { getAppearance, getReminders } from './store'
 import { playSound } from './sounds'
 import { applyOpenAtLogin } from './login'
 import { setupBreakScreen } from './breakScreen'
+import { setupPet } from './petWindow'
 
 // Only one copy of Otium at a time.
 if (!app.requestSingleInstanceLock()) {
@@ -34,6 +35,7 @@ if (!app.requestSingleInstanceLock()) {
       playSound(timer.sound)
     })
     setupBreakScreen(engine)
+    setupPet(engine)
 
     registerIpc(engine, panel)
     setGlass(panel, getAppearance().glass)

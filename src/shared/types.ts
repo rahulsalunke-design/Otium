@@ -63,12 +63,29 @@ export type ThemeId = (typeof THEMES)[number]['id']
 export type ThemeChoice = ThemeId | 'follow-day'
 export const THEME_CHOICES: readonly ThemeChoice[] = [...THEMES.map((t) => t.id), 'follow-day']
 
+/** Break pets: a small friend that pops up in the corner when a reminder goes off. */
+export const PETS = [
+  { id: 'none', label: 'None' },
+  { id: 'mochi', label: 'Mochi', kind: 'cat' },
+  { id: 'biscuit', label: 'Biscuit', kind: 'puppy' },
+  { id: 'clover', label: 'Clover', kind: 'bunny' },
+  { id: 'hoot', label: 'Hoot', kind: 'owl' },
+  { id: 'pip', label: 'Pip', kind: 'penguin' },
+  { id: 'pebble', label: 'Pebble', kind: 'blob' },
+  { id: 'sprout', label: 'Sprout', kind: 'plant' },
+  { id: 'puff', label: 'Puff', kind: 'cloud' }
+] as const
+export type PetId = (typeof PETS)[number]['id']
+export const PET_IDS: readonly PetId[] = PETS.map((p) => p.id)
+
 export interface Appearance {
   theme: ThemeChoice
   /** Frosted, see-through panel using macOS's own blur. */
   glass: boolean
+  /** Break pet, or 'none' for just the notification. */
+  pet: PetId
 }
-export const DEFAULT_APPEARANCE: Appearance = { theme: 'sage', glass: false }
+export const DEFAULT_APPEARANCE: Appearance = { theme: 'sage', glass: false, pet: 'none' }
 
 /** Which theme "Follow the day" uses at a given time. */
 export function themeForTime(date: Date): ThemeId {
@@ -155,6 +172,8 @@ export const IPC = {
   previewSound: 'sound:preview',
   resizePanel: 'panel:resize',
   closeBreak: 'break:close',
+  closePet: 'pet:close',
+  previewPet: 'pet:preview',
   quit: 'app:quit'
 } as const
 
@@ -173,5 +192,9 @@ export interface OtiumApi {
   resizePanel(height: number, animate?: boolean): void
   /** Closes the full-screen break (the break itself carries on in the menu bar). */
   closeBreak(): void
+  /** Sends the break pet away. */
+  closePet(): void
+  /** Shows the chosen pet for a few seconds, to see what it looks like. */
+  previewPet(): void
   quit(): void
 }

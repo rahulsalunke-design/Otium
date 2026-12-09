@@ -2,8 +2,10 @@ import Store from 'electron-store'
 import {
   BUILT_IN_REMINDERS,
   DEFAULT_APPEARANCE,
+  PET_IDS,
   THEME_CHOICES,
   type Appearance,
+  type PetId,
   type ThemeChoice,
   DEFAULT_ICON,
   DEFAULT_SOUND,
@@ -135,7 +137,8 @@ export function cleanAppearance(input: unknown): Appearance {
   const a = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
   return {
     theme: THEME_CHOICES.includes(a.theme as ThemeChoice) ? (a.theme as ThemeChoice) : DEFAULT_APPEARANCE.theme,
-    glass: a.glass === true
+    glass: a.glass === true,
+    pet: PET_IDS.includes(a.pet as PetId) ? (a.pet as PetId) : DEFAULT_APPEARANCE.pet
   }
 }
 
