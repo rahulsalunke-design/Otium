@@ -315,7 +315,11 @@ export function ReminderEditor() {
               <select
                 className="sound-select"
                 value={d.cooldown}
-                onChange={(e) => update(d.id, { cooldown: Number(e.target.value) })}
+                onChange={(e) => {
+                  const cooldown = Number(e.target.value)
+                  // The full-screen break lasts as long as the cooldown, so it needs one.
+                  update(d.id, cooldown === 0 ? { cooldown, fullScreen: false } : { cooldown })
+                }}
                 aria-labelledby={`cooldown-${d.id}`}
                 aria-describedby={`cooldown-hint-${d.id}`}
               >
@@ -332,22 +336,30 @@ export function ReminderEditor() {
                 : `After it goes off, waits ${d.cooldown} min for your break, then counts down again.`}
             </p>
 
-            {d.cooldown > 0 && (
-              <label className="ed-check">
-                <input
-                  type="checkbox"
-                  className="check"
-                  checked={d.fullScreen}
-                  onChange={(e) => update(d.id, { fullScreen: e.target.checked })}
-                />
-                <span className="ed-check-text">
-                  <span>Full-screen break</span>
-                  <span className="ed-check-hint">
-                    During the break, the screen turns soft grey with the time left. Press Esc to close it.
-                  </span>
+            <label className="ed-check">
+              <input
+                type="checkbox"
+                className="check"
+                checked={d.fullScreen}
+                onChange={(e) =>
+                  // Turning it on with no cooldown gives the break a minute to last.
+                  update(
+                    d.id,
+                    e.target.checked && d.cooldown === 0
+                      ? { fullScreen: true, cooldown: 1 }
+                      : { fullScreen: e.target.checked }
+                  )
+                }
+              />
+              <span className="ed-check-text">
+                <span>Full-screen break</span>
+                <span className="ed-check-hint">
+                  {d.cooldown === 0
+                    ? 'Covers the screen in soft grey for a short break (sets the cooldown to 1 min). Press Esc to close it.'
+                    : `Covers the screen in soft grey for the ${d.cooldown} min break, with the time left. Press Esc to close it.`}
                 </span>
-              </label>
-            )}
+              </span>
+            </label>
 
             <div className="ed-line">
               <span>Sound</span>
