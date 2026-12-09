@@ -145,7 +145,7 @@ build/icon.png             App icon used when packaging
 
 Reminders and appearance are saved to `~/Library/Application Support/Otium/config.json`.
 
-## Ideas for v2
+## Ideas for future versions
 
 ### Proposed from usability testing
 
@@ -156,11 +156,17 @@ Short usability sessions with a few people pointed to these gaps:
 - **Rename the built-in reminders**: today you can rename your own reminders but not Stand up, Water and Eye break. People want to use their own words (for example "Walk around" instead of "Stand up"), so the built-in names should be editable too, with a way back to the original name.
 - **Restart: automatic or manual**: today every reminder restarts by itself the moment it goes off. Each reminder should get a choice: **Automatic** (as now, optionally after the cooldown) or **Manual**, where the reminder waits with ▶ after it goes off and only starts counting again when you press start, for example once you're back at your desk. Manual restart pairs with the full-screen alarm and the cooldown: you decide when the break is over.
 
+### Proposed next (December 2026)
+
+- **Stop or start everything at once**: with several timers running, stopping them one by one is slow. One control in the panel would **pause every running timer** in a single click, and another would **start them all again**. It could also offer "for 30 min", "for 1 hour" or "until I start them", so they come back on their own after a set time.
+- **Freeze during meetings and focus time**: a reminder in the middle of a meeting, a presentation or deep work is a distraction. Otium would **freeze** the timers (hold each countdown exactly where it is, with no reminders) while a meeting or focus session is on, then carry on from where they were afterwards. It could start with a manual **Freeze** button (for example "Freeze for this meeting"), then learn to do it by itself: when a macOS Focus mode is on, during a calendar event (with your permission to read the calendar), or while the microphone or camera is in use.
+
 ### Technical ideas
 
 The code already has places for these:
 
 - **Idle detection**: use Electron's `powerMonitor` to call `pauseAll()` / `resumeAll()` in `timers.ts` when you step away.
+- **Bulk stop and freeze**: the same `pauseAll()` / `resumeAll()` in `timers.ts` already hold every countdown and bring back only the ones they paused, so both ideas above can build on them (a timer to resume after a set time, and a source that says when a meeting or Focus starts and ends).
 - **Spotify detection**: check what's playing via `osascript`, for example to hold reminders during calls or focus music. This would go in a new `src/main/integrations/` folder.
 - **Not during calls**: before showing a full-screen break, check whether the microphone or camera is in use (CoreAudio's and CoreMediaIO's "is running somewhere" flags, read by a small native helper). That only says on or off, never listens, and needs no permission. During a call, fall back to the notification. It would go in `main/breakScreen.ts`.
 
