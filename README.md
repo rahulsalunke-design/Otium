@@ -61,7 +61,7 @@ Otium lives only in the menu bar: no dock icon. Click the icon to open the panel
 
 ## Versions
 
-The current version is **v2.0**. See the [changelog](CHANGELOG.md) for what each version added, or the [Releases](https://github.com/rahulsalunke-design/Otium/releases) page on GitHub.
+The current version is **v2.0**. See the [changelog](CHANGELOG.md) for what each version added, the [feature story](case-study/FEATURES.md) for the problem and thinking behind every feature, or the [Releases](https://github.com/rahulsalunke-design/Otium/releases) page on GitHub.
 
 ## Accessibility
 

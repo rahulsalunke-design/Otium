@@ -9,7 +9,7 @@ Screenshots of every version of the app, for the case study. Each version was re
 
 The "Next at" times shown aren't the real time of day, because the demo clock was moved forward.
 
-This folder is part of the public GitHub repository.
+This folder is part of the public GitHub repository. For the problem and reasoning behind each version, see the [feature story](../FEATURES.md).
 
 ## Versions
 

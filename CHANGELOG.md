@@ -1,6 +1,6 @@
 # Changelog
 
-Each version is a tag on GitHub (and a GitHub Release). The newest is first.
+Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
 ## v2.0 (December 2026)
 
