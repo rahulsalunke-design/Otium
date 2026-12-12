@@ -51,11 +51,17 @@ Each switched-on reminder has its own timer with start, pause and reset. When a 
 
 **Break pet.** In **Appearance**, pick a small friend: Mochi the cat, Biscuit the puppy, Clover the bunny, Hoot the owl, Pip the penguin, Pebble, Sprout or Puff (or None, the default). When a reminder goes off, your pet pops up in the bottom-right corner of the screen with a speech bubble, stays for the break with the time left (or 30 seconds if there's no cooldown), then leaves. Click it or × to send it away sooner; it never takes your keyboard. Each pet blinks and has its own little habit: an ear flick, wagging tail, twitchy nose, head tilt, waddle, squish, swaying leaves or a doze. Reminders with a full-screen break use that instead. One pet for every reminder, so your own reminders get one too.
 
+**Focus mode.** For a meeting, a presentation or deep work, click the **Focus** pill in the header and choose **30 minutes**, **1 hour** or **Until I end it**. Every timer pauses and nothing goes off; a strip under the header has an **End focus** button, and the pill shows the time left. When focus ends (on its own or from the button), each timer that was counting **starts again fresh from its full length**, since the old countdown means little after a meeting. If the time ran out by itself you get a quiet notification. Timers that were stopped stay stopped.
+
 If now isn't a good moment, **Snooze 5 min** (in the notification, or on the timer card for 10 minutes after a reminder).
 
 **Keyboard and VoiceOver.** Everything in the panel works without a mouse: Tab moves between controls (with a clear ring showing where you are), the arrow keys move between options in the List/Glance switch, the themes and the icons, and focus follows you when you open a screen, go back or delete a reminder. Undo stays for 10 seconds (longer while you hover or focus it), is read out by VoiceOver, and **⌘Z** works too.
 
 Otium lives only in the menu bar: no dock icon. Click the icon to open the panel, and click anywhere else to close it. To quit, click the power button at the top right of the panel, or right-click the menu bar icon. Right-click the icon also has **Open at Login** (on by default), so Otium starts whenever you log in to your Mac.
+
+## Versions
+
+The current version is **v2.0**. See the [changelog](CHANGELOG.md) for what each version added, or the [Releases](https://github.com/rahulsalunke-design/Otium/releases) page on GitHub.
 
 ## Accessibility
 
@@ -158,8 +164,9 @@ Short usability sessions with a few people pointed to these gaps:
 
 ### Proposed next (December 2026)
 
-- **Stop or start everything at once**: with several timers running, stopping them one by one is slow. One control in the panel would **pause every running timer** in a single click, and another would **start them all again**. It could also offer "for 30 min", "for 1 hour" or "until I start them", so they come back on their own after a set time.
-- **Freeze during meetings and focus time**: a reminder in the middle of a meeting, a presentation or deep work is a distraction. Otium would **freeze** the timers (hold each countdown exactly where it is, with no reminders) while a meeting or focus session is on, then carry on from where they were afterwards. It could start with a manual **Freeze** button (for example "Freeze for this meeting"), then learn to do it by itself: when a macOS Focus mode is on, during a calendar event (with your permission to read the calendar), or while the microphone or camera is in use.
+- ~~**Stop or start everything at once**~~ and ~~**Freeze during meetings and focus time**~~: **built together as Focus mode** (see Focus mode above), shown first with four design versions. Not built yet: starting it by itself (a macOS Focus mode, a calendar event, or the mic/camera being in use). Original ideas, kept for reference:
+  - **Stop or start everything at once**: with several timers running, stopping them one by one is slow. One control in the panel would **pause every running timer** in a single click, and another would **start them all again**. It could also offer "for 30 min", "for 1 hour" or "until I start them", so they come back on their own after a set time.
+  - **Freeze during meetings and focus time**: a reminder in the middle of a meeting, a presentation or deep work is a distraction. Otium would **freeze** the timers (hold each countdown exactly where it is, with no reminders) while a meeting or focus session is on, then carry on from where they were afterwards. It could start with a manual **Freeze** button (for example "Freeze for this meeting"), then learn to do it by itself: when a macOS Focus mode is on, during a calendar event (with your permission to read the calendar), or while the microphone or camera is in use.
 
 ### Technical ideas
 

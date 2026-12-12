@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC, type OtiumApi, type TimerSnapshot } from '@shared/types'
+import { IPC, type FocusState, type OtiumApi, type TimerSnapshot } from '@shared/types'
 
 // The only doorway between the panel and the engine.
 const api: OtiumApi = {
@@ -17,6 +17,14 @@ const api: OtiumApi = {
   setAppearance: (appearance) => ipcRenderer.invoke(IPC.setAppearance, appearance),
   resizePanel: (height, animate) => ipcRenderer.send(IPC.resizePanel, height, animate === true),
   closeBreak: () => ipcRenderer.send(IPC.closeBreak),
+  getFocus: () => ipcRenderer.invoke(IPC.focusGet),
+  startFocus: (minutes) => ipcRenderer.invoke(IPC.focusStart, minutes),
+  endFocus: () => ipcRenderer.invoke(IPC.focusEnd),
+  onFocus: (listener) => {
+    const handler = (_e: unknown, focus: FocusState) => listener(focus)
+    ipcRenderer.on(IPC.focusUpdate, handler)
+    return () => ipcRenderer.removeListener(IPC.focusUpdate, handler)
+  },
   closePet: () => ipcRenderer.send(IPC.closePet),
   previewPet: () => ipcRenderer.send(IPC.previewPet),
   quit: () => ipcRenderer.send(IPC.quit)

@@ -1,0 +1,16 @@
+# Changelog
+
+Each version is a tag on GitHub (and a GitHub Release). The newest is first.
+
+## v2.0 (December 2026)
+
+Otium grows from a simple timer into something that looks after your breaks.
+
+- **Cooldown.** After a reminder goes off, a short break counts down before the next round. Break rows have their own calm look: a tinted row, a dotted ring that breathes slowly, and an "On break" pill.
+- **Full-screen break.** A calm grey screen with the reminder's name and the break countdown. Esc or a button closes it. It's off by default and can be switched on for any reminder.
+- **Break pets.** Pick a small friend in Appearance (Mochi the cat, Biscuit the puppy, Clover the bunny, Hoot the owl, Pip the penguin, Pebble, Sprout or Puff). It pops up in the corner when a reminder goes off and stays for the break. Each one blinks and has its own habit.
+- **Focus mode.** A **Focus** pill in the header pauses every timer for 30 minutes, 1 hour or until you end it. When it ends, every timer starts fresh.
+
+## v1.0
+
+The first version: reminders (Stand up, Water, Eye break, Neck Rotation and your own) in the menu bar, with List and Glance views, sounds, notifications, snooze, themes and a glass background.
