@@ -45,3 +45,11 @@ export function createNotifier({ onSnooze, onClick }: NotifierOptions) {
     n.show()
   }
 }
+
+/** Tells you focus ran out and the timers are back (they start fresh). */
+export function notifyFocusEnded(onClick: () => void): void {
+  if (!Notification.isSupported()) return
+  const n = new Notification({ title: 'Focus ended', body: 'Your timers started fresh.', silent: true })
+  n.on('click', onClick)
+  n.show()
+}

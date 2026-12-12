@@ -2056,3 +2056,103 @@ html[data-pet] body {
     animation: none;
   }
 }
+
+/* Focus mode: the pill in the header, its menu, and the strip while it's on. */
+.focus-wrap {
+  position: relative;
+  margin-right: 4px;
+}
+
+.focus-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.focus-wrap .focus-pill {
+  margin-right: 0;
+}
+
+button.focus-pill:hover,
+button.focus-pill[aria-expanded='true'] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--hover) 60%, var(--border));
+}
+
+.focus-pill.is-on {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.focus-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 140px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+  animation: focus-menu-in 0.14s ease-out;
+}
+
+.focus-item {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.focus-item:hover {
+  background: var(--hover);
+}
+
+.focus-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.focus-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.focus-strip .button {
+  flex: none;
+}
+
+@keyframes focus-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-menu {
+    animation: none;
+  }
+}

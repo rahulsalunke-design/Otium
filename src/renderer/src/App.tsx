@@ -6,6 +6,8 @@ import { ListView } from './components/ListView'
 import { GlanceView } from './components/GlanceView'
 import { ReminderEditor } from './components/ReminderEditor'
 import { AppearanceSection } from './components/AppearanceSection'
+import { FocusControl } from './components/FocusControl'
+import { useFocus } from './hooks/useFocus'
 import { BackIcon, PowerIcon } from './components/Icons'
 import { radioKeyDown } from './lib/radioKeys'
 
@@ -43,6 +45,7 @@ const ICON = { size: 15, strokeWidth: 1.75, 'aria-hidden': true } as const
 
 export function App() {
   const timers = useTimers()
+  const focus = useFocus()
   const [view, setView] = useState<View>('timers')
   const [panelView, setPanelView] = useState<PanelView>(loadPanelView)
   const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE)
@@ -225,6 +228,7 @@ export function App() {
       <>
         <h1 className="wordmark">Otium</h1>
         <div className="header-actions">
+          <FocusControl focus={focus} />
           {viewToggle}
           <button
             type="button"
@@ -262,6 +266,14 @@ export function App() {
         <div className="content" ref={contentRef}>
           {/* Keyed by screen, so each change mounts the new screen and its slide plays. */}
           <div key={view} className={`screen ${screenMove ? `is-moving-${screenMove}` : ''}`}>
+            {view === 'timers' && focus.active && (
+              <div className="focus-strip" role="status">
+                <span>Timers are paused. They start fresh when focus ends.</span>
+                <button type="button" className="button primary" onClick={() => window.otium.endFocus()}>
+                  End focus
+                </button>
+              </div>
+            )}
             {view === 'edit' ? (
               <ReminderEditor />
             ) : view === 'appearance' ? (

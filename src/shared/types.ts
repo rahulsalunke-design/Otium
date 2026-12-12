@@ -160,6 +160,22 @@ export interface TimerSnapshot {
   lastFiredAt: number | null
 }
 
+/**
+ * Focus mode: pauses every timer at once (for a meeting, a presentation, deep
+ * work). When it ends, the timers that were counting start again fresh from
+ * their full length. `endsAt` is null for "until I end it".
+ */
+export interface FocusState {
+  active: boolean
+  endsAt: number | null
+}
+export const FOCUS_CHOICES = [
+  { minutes: 30, label: '30 minutes' },
+  { minutes: 60, label: '1 hour' },
+  { minutes: null, label: 'Until I end it' }
+] as const
+export const MAX_FOCUS_MINUTES = 720
+
 /** Message names between the panel and the engine. */
 export const IPC = {
   getTimers: 'timers:get',
@@ -173,6 +189,10 @@ export const IPC = {
   resizePanel: 'panel:resize',
   closeBreak: 'break:close',
   closePet: 'pet:close',
+  focusGet: 'focus:get',
+  focusStart: 'focus:start',
+  focusEnd: 'focus:end',
+  focusUpdate: 'focus:update',
   previewPet: 'pet:preview',
   quit: 'app:quit'
 } as const
@@ -192,6 +212,12 @@ export interface OtiumApi {
   resizePanel(height: number, animate?: boolean): void
   /** Closes the full-screen break (the break itself carries on in the menu bar). */
   closeBreak(): void
+  getFocus(): Promise<FocusState>
+  /** Pauses every timer, for `minutes` or (null) until focus is ended. */
+  startFocus(minutes: number | null): Promise<void>
+  /** Ends focus now; the paused timers start fresh. */
+  endFocus(): Promise<void>
+  onFocus(listener: (focus: FocusState) => void): () => void
   /** Sends the break pet away. */
   closePet(): void
   /** Shows the chosen pet for a few seconds, to see what it looks like. */

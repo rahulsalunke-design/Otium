@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { TimerEngine } from './timers'
 import { createTray, setGlass } from './tray'
-import { createNotifier } from './notifier'
+import { createNotifier, notifyFocusEnded } from './notifier'
 import { registerIpc } from './ipc'
 import { getAppearance, getReminders } from './store'
 import { playSound } from './sounds'
@@ -34,6 +34,7 @@ if (!app.requestSingleInstanceLock()) {
       notify(timer)
       playSound(timer.sound)
     })
+    engine.on('focus', (_state, endedByTimer) => endedByTimer && notifyFocusEnded(showPanel))
     setupBreakScreen(engine)
     setupPet(engine)
 

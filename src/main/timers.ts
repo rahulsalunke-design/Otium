@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { SNOOZE_MINUTES, type IconId, type Reminder, type SoundId, type TimerSnapshot, type TimerStatus } from '@shared/types'
+import { SNOOZE_MINUTES, type FocusState, type IconId, type Reminder, type SoundId, type TimerSnapshot, type TimerStatus } from '@shared/types'
 
 const MINUTE = 60_000
 const TICK_MS = 1000
@@ -28,6 +28,8 @@ interface TimerEvents {
   fired: [timer: TimerSnapshot, wasSnooze: boolean]
   /** Something changed, or a second passed. */
   change: [timers: TimerSnapshot[]]
+  /** Focus mode started, was changed or ended (`endedByTimer`: its time ran out). */
+  focus: [state: FocusState, endedByTimer: boolean]
 }
 
 /**
@@ -43,6 +45,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
   private timers = new Map<string, TimerState>()
   private interval: NodeJS.Timeout | null = null
   private pausedByAll = new Set<string>()
+  /** Focus mode: every timer that was counting is held (paused) until it ends. */
+  private focus: { endsAt: number | null; held: Set<string> } | null = null
 
   constructor(private now: () => number = Date.now) {
     super()
@@ -112,6 +116,9 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     }
     for (const id of this.pausedByAll) if (!next.has(id)) this.pausedByAll.delete(id)
     this.timers = next
+    // A reminder added or retimed during focus waits like the rest.
+    this.focus?.held.forEach((id) => !next.has(id) && this.focus?.held.delete(id))
+    this.holdRunning()
     this.changed()
   }
 
@@ -168,6 +175,48 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     this.pausedByAll.clear()
   }
 
+  focusState(): FocusState {
+    return { active: this.focus !== null, endsAt: this.focus?.endsAt ?? null }
+  }
+
+  /** Pauses everything that is counting, for `minutes` (null = until `endFocus`). Calling it again changes the length. */
+  startFocus(minutes: number | null): void {
+    const endsAt = minutes === null ? null : this.now() + minutes * MINUTE
+    if (this.focus) this.focus.endsAt = endsAt
+    else this.focus = { endsAt, held: new Set() }
+    this.holdRunning()
+    this.emit('focus', this.focusState(), false)
+    this.changed()
+  }
+
+  /** Ends focus. Every timer it held starts again fresh, from its full length (a meeting makes the old countdown meaningless). */
+  endFocus(endedByTimer = false): void {
+    if (!this.focus) return
+    const { held } = this.focus
+    this.focus = null
+    const now = this.now()
+    for (const id of held) {
+      const t = this.timers.get(id)
+      if (t) this.beginCycle(t, now)
+    }
+    this.emit('focus', this.focusState(), endedByTimer)
+    this.changed()
+  }
+
+  /** During focus, pauses anything counting and remembers it. Paused timers show their full length, since that is where they restart. */
+  private holdRunning(): void {
+    if (!this.focus) return
+    for (const t of this.timers.values()) {
+      if (t.status !== 'running' && t.status !== 'cooldown') continue
+      this.focus.held.add(t.id)
+      t.status = 'paused'
+      t.endsAt = null
+      t.cycleMs = t.durationMs
+      t.remainingMs = t.durationMs
+      t.snoozed = false
+    }
+  }
+
   private run(t: TimerState): void {
     t.endsAt = this.now() + t.remainingMs
     t.status = 'running'
@@ -199,6 +248,7 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
 
   private tick(): void {
     const now = this.now()
+    if (this.focus?.endsAt != null && now >= this.focus.endsAt) this.endFocus(true)
     for (const t of this.timers.values()) {
       if (t.endsAt === null || now < t.endsAt) continue
       if (t.status === 'cooldown') {

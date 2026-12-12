@@ -1,5 +1,5 @@
 import { BrowserWindow, app, ipcMain } from 'electron'
-import { IPC, SOUND_IDS, type SoundId, type TimerAction } from '@shared/types'
+import { IPC, MAX_FOCUS_MINUTES, SOUND_IDS, type SoundId, type TimerAction } from '@shared/types'
 import type { TimerEngine } from './timers'
 import { getAppearance, getReminders, saveAppearance, saveReminders } from './store'
 import { setGlass } from './tray'
@@ -16,6 +16,14 @@ export function registerIpc(engine: TimerEngine, panel: BrowserWindow): void {
     if (typeof id !== 'string' || !engine.has(id) || !ACTIONS.includes(action as TimerAction)) return
     engine[action as TimerAction](id)
   })
+
+  ipcMain.handle(IPC.focusGet, () => engine.focusState())
+  ipcMain.handle(IPC.focusStart, (_e, minutes: unknown) => {
+    if (minutes === null) return engine.startFocus(null)
+    const m = Number(minutes)
+    if (typeof minutes === 'number' && Number.isFinite(m) && m >= 1 && m <= MAX_FOCUS_MINUTES) engine.startFocus(m)
+  })
+  ipcMain.handle(IPC.focusEnd, () => engine.endFocus())
 
   ipcMain.handle(IPC.getReminders, () => getReminders())
 
@@ -54,5 +62,11 @@ export function registerIpc(engine: TimerEngine, panel: BrowserWindow): void {
       panel.webContents.send(IPC.timersUpdate, timers)
     }
   })
-  panel.on('show', () => panel.webContents.send(IPC.timersUpdate, engine.snapshot()))
+  engine.on('focus', (state) => {
+    if (!panel.webContents.isDestroyed()) panel.webContents.send(IPC.focusUpdate, state)
+  })
+  panel.on('show', () => {
+    panel.webContents.send(IPC.timersUpdate, engine.snapshot())
+    panel.webContents.send(IPC.focusUpdate, engine.focusState())
+  })
 }
