@@ -1,0 +1,279 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Otium design system</title><style>
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;background:#f7f7f5;color:#1d1d1f}main{max-width:980px;margin:0 auto;padding:40px 24px 80px}h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:20px;margin:44px 0 10px;letter-spacing:-.01em}h3{font-size:14px;margin:22px 0 8px}p{color:#4a4a4f;max-width:70ch}.lead{font-size:15px}
+.theme{margin:0 0 18px}.row{display:flex;gap:14px;flex-wrap:wrap}.pal{flex:1;min-width:300px;border-radius:14px;padding:14px;border:1px solid rgba(128,128,128,.25)}.pal h4{margin:0 0 10px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
+.sw{display:flex;align-items:center;gap:10px;padding:3px 0;font-size:12px}.chip{width:30px;height:22px;border-radius:6px;border:1px solid rgba(128,128,128,.35);flex:none}.sw b{font-weight:600;min-width:120px}.sw code{opacity:.75}
+.type{display:flex;align-items:baseline;gap:18px;padding:8px 0;border-bottom:1px solid #e7e7e3}.type .m{width:150px;font-size:12px;color:#68686c;flex:none}.rad{display:flex;gap:16px;flex-wrap:wrap}.rad div{width:84px;height:56px;background:#fff;border:1px solid #d9d9d3;display:grid;place-items:center;font-size:11px;color:#68686c}
+.sh{display:flex;gap:22px;flex-wrap:wrap}.sh div{width:150px;height:64px;background:#fff;border-radius:12px;display:grid;place-items:center;font-size:11px;color:#68686c;text-align:center;padding:6px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:6px 10px;border-bottom:1px solid #e7e7e3;vertical-align:top}th{font-weight:600;color:#68686c;font-size:12px}
+</style></head><body><main>
+<h1>Otium design system</h1><p class="lead">Colours, type and shapes exactly as the app uses them. The full written spec, with every component, is in <a href="../DESIGN-SYSTEM.md">DESIGN-SYSTEM.md</a>.</p>
+<h2>Colour themes</h2><p>Six themes, each in light and dark. Every theme has the same 17 roles; tints (shown on the panel colour) are drawn as they appear on top of it.</p>
+<div class="theme"><h3>Sage (default)</h3><div class="row">
+<div class="pal" style="background:#f7f7f5;color:#1d1d1f"><h4>light</h4>
+<div class="sw"><span class="chip" style="background:#f7f7f5"></span><b>--bg</b><code>#f7f7f5</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--surface</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:#e7e7e3"></span><b>--border</b><code>#e7e7e3</code></div>
+<div class="sw"><span class="chip" style="background:#1d1d1f"></span><b>--text</b><code>#1d1d1f</code></div>
+<div class="sw"><span class="chip" style="background:#68686d"></span><b>--muted</b><code>#68686d</code></div>
+<div class="sw"><span class="chip" style="background:#a1a1a6"></span><b>--faint</b><code>#a1a1a6</code></div>
+<div class="sw"><span class="chip" style="background:#68686c"></span><b>--subtle</b><code>#68686c</code></div>
+<div class="sw"><span class="chip" style="background:#8c8c90"></span><b>--control-border</b><code>#8c8c90</code></div>
+<div class="sw"><span class="chip" style="background:#ecece8"></span><b>--track</b><code>#ecece8</code></div>
+<div class="sw"><span class="chip" style="background:#4f7f6f"></span><b>--accent</b><code>#4f7f6f</code></div>
+<div class="sw"><span class="chip" style="background:#44705f"></span><b>--accent-hover</b><code>#44705f</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--accent-text</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:rgba(79, 127, 111, 0.12)"></span><b>--accent-soft</b><code>rgba(79, 127, 111, 0.12)</code></div>
+<div class="sw"><span class="chip" style="background:#b4533f"></span><b>--danger</b><code>#b4533f</code></div>
+<div class="sw"><span class="chip" style="background:rgba(0, 0, 0, 0.05)"></span><b>--hover</b><code>rgba(0, 0, 0, 0.05)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(79, 127, 111, 0.45)"></span><b>--focus</b><code>rgba(79, 127, 111, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(79, 127, 111, 0.28)"></span><b>--glow</b><code>rgba(79, 127, 111, 0.28)</code></div>
+</div>
+<div class="pal" style="background:#1c1c1e;color:#f2f2f2"><h4>dark</h4>
+<div class="sw"><span class="chip" style="background:#1c1c1e"></span><b>--bg</b><code>#1c1c1e</code></div>
+<div class="sw"><span class="chip" style="background:#262628"></span><b>--surface</b><code>#262628</code></div>
+<div class="sw"><span class="chip" style="background:#333336"></span><b>--border</b><code>#333336</code></div>
+<div class="sw"><span class="chip" style="background:#f2f2f2"></span><b>--text</b><code>#f2f2f2</code></div>
+<div class="sw"><span class="chip" style="background:#9f9fa3"></span><b>--muted</b><code>#9f9fa3</code></div>
+<div class="sw"><span class="chip" style="background:#6a6a6f"></span><b>--faint</b><code>#6a6a6f</code></div>
+<div class="sw"><span class="chip" style="background:#9f9fa2"></span><b>--subtle</b><code>#9f9fa2</code></div>
+<div class="sw"><span class="chip" style="background:#717176"></span><b>--control-border</b><code>#717176</code></div>
+<div class="sw"><span class="chip" style="background:#38383b"></span><b>--track</b><code>#38383b</code></div>
+<div class="sw"><span class="chip" style="background:#7fb09f"></span><b>--accent</b><code>#7fb09f</code></div>
+<div class="sw"><span class="chip" style="background:#91bfae"></span><b>--accent-hover</b><code>#91bfae</code></div>
+<div class="sw"><span class="chip" style="background:#13201c"></span><b>--accent-text</b><code>#13201c</code></div>
+<div class="sw"><span class="chip" style="background:rgba(127, 176, 159, 0.16)"></span><b>--accent-soft</b><code>rgba(127, 176, 159, 0.16)</code></div>
+<div class="sw"><span class="chip" style="background:#e08a76"></span><b>--danger</b><code>#e08a76</code></div>
+<div class="sw"><span class="chip" style="background:rgba(255, 255, 255, 0.07)"></span><b>--hover</b><code>rgba(255, 255, 255, 0.07)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(127, 176, 159, 0.5)"></span><b>--focus</b><code>rgba(127, 176, 159, 0.5)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(127, 176, 159, 0.32)"></span><b>--glow</b><code>rgba(127, 176, 159, 0.32)</code></div>
+</div>
+</div></div>
+<div class="theme"><h3>Dusk</h3><div class="row">
+<div class="pal" style="background:#faf5f0;color:#2a1f1a"><h4>light</h4>
+<div class="sw"><span class="chip" style="background:#faf5f0"></span><b>--bg</b><code>#faf5f0</code></div>
+<div class="sw"><span class="chip" style="background:#fffdfb"></span><b>--surface</b><code>#fffdfb</code></div>
+<div class="sw"><span class="chip" style="background:#efe4da"></span><b>--border</b><code>#efe4da</code></div>
+<div class="sw"><span class="chip" style="background:#2a1f1a"></span><b>--text</b><code>#2a1f1a</code></div>
+<div class="sw"><span class="chip" style="background:#75655d"></span><b>--muted</b><code>#75655d</code></div>
+<div class="sw"><span class="chip" style="background:#b3a59c"></span><b>--faint</b><code>#b3a59c</code></div>
+<div class="sw"><span class="chip" style="background:#72655e"></span><b>--subtle</b><code>#72655e</code></div>
+<div class="sw"><span class="chip" style="background:#968981"></span><b>--control-border</b><code>#968981</code></div>
+<div class="sw"><span class="chip" style="background:#f1e6dc"></span><b>--track</b><code>#f1e6dc</code></div>
+<div class="sw"><span class="chip" style="background:#c26a43"></span><b>--accent</b><code>#c26a43</code></div>
+<div class="sw"><span class="chip" style="background:#c26a43"></span><b>--accent-hover</b><code>#c26a43</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--accent-text</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:rgba(194, 106, 67, 0.12)"></span><b>--accent-soft</b><code>rgba(194, 106, 67, 0.12)</code></div>
+<div class="sw"><span class="chip" style="background:#b4533f"></span><b>--danger</b><code>#b4533f</code></div>
+<div class="sw"><span class="chip" style="background:rgba(0, 0, 0, 0.05)"></span><b>--hover</b><code>rgba(0, 0, 0, 0.05)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(194, 106, 67, 0.45)"></span><b>--focus</b><code>rgba(194, 106, 67, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(194, 106, 67, 0.28)"></span><b>--glow</b><code>rgba(194, 106, 67, 0.28)</code></div>
+</div>
+<div class="pal" style="background:#221c22;color:#f4ece6"><h4>dark</h4>
+<div class="sw"><span class="chip" style="background:#221c22"></span><b>--bg</b><code>#221c22</code></div>
+<div class="sw"><span class="chip" style="background:#2c2530"></span><b>--surface</b><code>#2c2530</code></div>
+<div class="sw"><span class="chip" style="background:#3b3240"></span><b>--border</b><code>#3b3240</code></div>
+<div class="sw"><span class="chip" style="background:#f4ece6"></span><b>--text</b><code>#f4ece6</code></div>
+<div class="sw"><span class="chip" style="background:#ac9ca3"></span><b>--muted</b><code>#ac9ca3</code></div>
+<div class="sw"><span class="chip" style="background:#75666e"></span><b>--faint</b><code>#75666e</code></div>
+<div class="sw"><span class="chip" style="background:#aa9ea0"></span><b>--subtle</b><code>#aa9ea0</code></div>
+<div class="sw"><span class="chip" style="background:#7d6f76"></span><b>--control-border</b><code>#7d6f76</code></div>
+<div class="sw"><span class="chip" style="background:#3d3442"></span><b>--track</b><code>#3d3442</code></div>
+<div class="sw"><span class="chip" style="background:#e9a07a"></span><b>--accent</b><code>#e9a07a</code></div>
+<div class="sw"><span class="chip" style="background:#e9a07a"></span><b>--accent-hover</b><code>#e9a07a</code></div>
+<div class="sw"><span class="chip" style="background:#2a1810"></span><b>--accent-text</b><code>#2a1810</code></div>
+<div class="sw"><span class="chip" style="background:rgba(233, 160, 122, 0.16)"></span><b>--accent-soft</b><code>rgba(233, 160, 122, 0.16)</code></div>
+<div class="sw"><span class="chip" style="background:#e08a76"></span><b>--danger</b><code>#e08a76</code></div>
+<div class="sw"><span class="chip" style="background:rgba(255, 255, 255, 0.07)"></span><b>--hover</b><code>rgba(255, 255, 255, 0.07)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(233, 160, 122, 0.45)"></span><b>--focus</b><code>rgba(233, 160, 122, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(233, 160, 122, 0.32)"></span><b>--glow</b><code>rgba(233, 160, 122, 0.32)</code></div>
+</div>
+</div></div>
+<div class="theme"><h3>Dawn</h3><div class="row">
+<div class="pal" style="background:#fdf6f5;color:#2b2224"><h4>light</h4>
+<div class="sw"><span class="chip" style="background:#fdf6f5"></span><b>--bg</b><code>#fdf6f5</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--surface</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:#f2e3e1"></span><b>--border</b><code>#f2e3e1</code></div>
+<div class="sw"><span class="chip" style="background:#2b2224"></span><b>--text</b><code>#2b2224</code></div>
+<div class="sw"><span class="chip" style="background:#766568"></span><b>--muted</b><code>#766568</code></div>
+<div class="sw"><span class="chip" style="background:#b8a6a9"></span><b>--faint</b><code>#b8a6a9</code></div>
+<div class="sw"><span class="chip" style="background:#736568"></span><b>--subtle</b><code>#736568</code></div>
+<div class="sw"><span class="chip" style="background:#99898c"></span><b>--control-border</b><code>#99898c</code></div>
+<div class="sw"><span class="chip" style="background:#f6e7e5"></span><b>--track</b><code>#f6e7e5</code></div>
+<div class="sw"><span class="chip" style="background:#c96a7e"></span><b>--accent</b><code>#c96a7e</code></div>
+<div class="sw"><span class="chip" style="background:#c96a7e"></span><b>--accent-hover</b><code>#c96a7e</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--accent-text</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:rgba(201, 106, 126, 0.12)"></span><b>--accent-soft</b><code>rgba(201, 106, 126, 0.12)</code></div>
+<div class="sw"><span class="chip" style="background:#b4533f"></span><b>--danger</b><code>#b4533f</code></div>
+<div class="sw"><span class="chip" style="background:rgba(0, 0, 0, 0.05)"></span><b>--hover</b><code>rgba(0, 0, 0, 0.05)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(201, 106, 126, 0.45)"></span><b>--focus</b><code>rgba(201, 106, 126, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(201, 106, 126, 0.28)"></span><b>--glow</b><code>rgba(201, 106, 126, 0.28)</code></div>
+</div>
+<div class="pal" style="background:#1f1b1e;color:#f6eef0"><h4>dark</h4>
+<div class="sw"><span class="chip" style="background:#1f1b1e"></span><b>--bg</b><code>#1f1b1e</code></div>
+<div class="sw"><span class="chip" style="background:#2a2428"></span><b>--surface</b><code>#2a2428</code></div>
+<div class="sw"><span class="chip" style="background:#3a3136"></span><b>--border</b><code>#3a3136</code></div>
+<div class="sw"><span class="chip" style="background:#f6eef0"></span><b>--text</b><code>#f6eef0</code></div>
+<div class="sw"><span class="chip" style="background:#ab9ba0"></span><b>--muted</b><code>#ab9ba0</code></div>
+<div class="sw"><span class="chip" style="background:#77686d"></span><b>--faint</b><code>#77686d</code></div>
+<div class="sw"><span class="chip" style="background:#a89c9f"></span><b>--subtle</b><code>#a89c9f</code></div>
+<div class="sw"><span class="chip" style="background:#7c6d72"></span><b>--control-border</b><code>#7c6d72</code></div>
+<div class="sw"><span class="chip" style="background:#3c3338"></span><b>--track</b><code>#3c3338</code></div>
+<div class="sw"><span class="chip" style="background:#f0a3b1"></span><b>--accent</b><code>#f0a3b1</code></div>
+<div class="sw"><span class="chip" style="background:#f0a3b1"></span><b>--accent-hover</b><code>#f0a3b1</code></div>
+<div class="sw"><span class="chip" style="background:#2b1419"></span><b>--accent-text</b><code>#2b1419</code></div>
+<div class="sw"><span class="chip" style="background:rgba(240, 163, 177, 0.16)"></span><b>--accent-soft</b><code>rgba(240, 163, 177, 0.16)</code></div>
+<div class="sw"><span class="chip" style="background:#e08a76"></span><b>--danger</b><code>#e08a76</code></div>
+<div class="sw"><span class="chip" style="background:rgba(255, 255, 255, 0.07)"></span><b>--hover</b><code>rgba(255, 255, 255, 0.07)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(240, 163, 177, 0.45)"></span><b>--focus</b><code>rgba(240, 163, 177, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(240, 163, 177, 0.32)"></span><b>--glow</b><code>rgba(240, 163, 177, 0.32)</code></div>
+</div>
+</div></div>
+<div class="theme"><h3>Travertine</h3><div class="row">
+<div class="pal" style="background:#f1ece2;color:#2b2a24"><h4>light</h4>
+<div class="sw"><span class="chip" style="background:#f1ece2"></span><b>--bg</b><code>#f1ece2</code></div>
+<div class="sw"><span class="chip" style="background:#f9f6ef"></span><b>--surface</b><code>#f9f6ef</code></div>
+<div class="sw"><span class="chip" style="background:#e2d9c8"></span><b>--border</b><code>#e2d9c8</code></div>
+<div class="sw"><span class="chip" style="background:#2b2a24"></span><b>--text</b><code>#2b2a24</code></div>
+<div class="sw"><span class="chip" style="background:#686256"></span><b>--muted</b><code>#686256</code></div>
+<div class="sw"><span class="chip" style="background:#aaa292"></span><b>--faint</b><code>#aaa292</code></div>
+<div class="sw"><span class="chip" style="background:#676258"></span><b>--subtle</b><code>#676258</code></div>
+<div class="sw"><span class="chip" style="background:#8c8578"></span><b>--control-border</b><code>#8c8578</code></div>
+<div class="sw"><span class="chip" style="background:#e7dfcf"></span><b>--track</b><code>#e7dfcf</code></div>
+<div class="sw"><span class="chip" style="background:#6c7745"></span><b>--accent</b><code>#6c7745</code></div>
+<div class="sw"><span class="chip" style="background:#6c7745"></span><b>--accent-hover</b><code>#6c7745</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--accent-text</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:rgba(108, 119, 69, 0.12)"></span><b>--accent-soft</b><code>rgba(108, 119, 69, 0.12)</code></div>
+<div class="sw"><span class="chip" style="background:#b4533f"></span><b>--danger</b><code>#b4533f</code></div>
+<div class="sw"><span class="chip" style="background:rgba(0, 0, 0, 0.05)"></span><b>--hover</b><code>rgba(0, 0, 0, 0.05)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(108, 119, 69, 0.45)"></span><b>--focus</b><code>rgba(108, 119, 69, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(108, 119, 69, 0.28)"></span><b>--glow</b><code>rgba(108, 119, 69, 0.28)</code></div>
+</div>
+<div class="pal" style="background:#22201b;color:#eee8dc"><h4>dark</h4>
+<div class="sw"><span class="chip" style="background:#22201b"></span><b>--bg</b><code>#22201b</code></div>
+<div class="sw"><span class="chip" style="background:#2c2a24"></span><b>--surface</b><code>#2c2a24</code></div>
+<div class="sw"><span class="chip" style="background:#3b3830"></span><b>--border</b><code>#3b3830</code></div>
+<div class="sw"><span class="chip" style="background:#eee8dc"></span><b>--text</b><code>#eee8dc</code></div>
+<div class="sw"><span class="chip" style="background:#aba392"></span><b>--muted</b><code>#aba392</code></div>
+<div class="sw"><span class="chip" style="background:#736c5e"></span><b>--faint</b><code>#736c5e</code></div>
+<div class="sw"><span class="chip" style="background:#aaa396"></span><b>--subtle</b><code>#aaa396</code></div>
+<div class="sw"><span class="chip" style="background:#7c7567"></span><b>--control-border</b><code>#7c7567</code></div>
+<div class="sw"><span class="chip" style="background:#3d3a31"></span><b>--track</b><code>#3d3a31</code></div>
+<div class="sw"><span class="chip" style="background:#b3bd86"></span><b>--accent</b><code>#b3bd86</code></div>
+<div class="sw"><span class="chip" style="background:#b3bd86"></span><b>--accent-hover</b><code>#b3bd86</code></div>
+<div class="sw"><span class="chip" style="background:#1e2110"></span><b>--accent-text</b><code>#1e2110</code></div>
+<div class="sw"><span class="chip" style="background:rgba(179, 189, 134, 0.16)"></span><b>--accent-soft</b><code>rgba(179, 189, 134, 0.16)</code></div>
+<div class="sw"><span class="chip" style="background:#e08a76"></span><b>--danger</b><code>#e08a76</code></div>
+<div class="sw"><span class="chip" style="background:rgba(255, 255, 255, 0.07)"></span><b>--hover</b><code>rgba(255, 255, 255, 0.07)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(179, 189, 134, 0.45)"></span><b>--focus</b><code>rgba(179, 189, 134, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(179, 189, 134, 0.32)"></span><b>--glow</b><code>rgba(179, 189, 134, 0.32)</code></div>
+</div>
+</div></div>
+<div class="theme"><h3>Tide</h3><div class="row">
+<div class="pal" style="background:#f4f7f9;color:#1b2126"><h4>light</h4>
+<div class="sw"><span class="chip" style="background:#f4f7f9"></span><b>--bg</b><code>#f4f7f9</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--surface</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:#e1e8ee"></span><b>--border</b><code>#e1e8ee</code></div>
+<div class="sw"><span class="chip" style="background:#1b2126"></span><b>--text</b><code>#1b2126</code></div>
+<div class="sw"><span class="chip" style="background:#5f6a74"></span><b>--muted</b><code>#5f6a74</code></div>
+<div class="sw"><span class="chip" style="background:#a0aab3"></span><b>--faint</b><code>#a0aab3</code></div>
+<div class="sw"><span class="chip" style="background:#616a71"></span><b>--subtle</b><code>#616a71</code></div>
+<div class="sw"><span class="chip" style="background:#848d95"></span><b>--control-border</b><code>#848d95</code></div>
+<div class="sw"><span class="chip" style="background:#e6edf2"></span><b>--track</b><code>#e6edf2</code></div>
+<div class="sw"><span class="chip" style="background:#33769f"></span><b>--accent</b><code>#33769f</code></div>
+<div class="sw"><span class="chip" style="background:#33769f"></span><b>--accent-hover</b><code>#33769f</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--accent-text</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:rgba(51, 118, 159, 0.12)"></span><b>--accent-soft</b><code>rgba(51, 118, 159, 0.12)</code></div>
+<div class="sw"><span class="chip" style="background:#b4533f"></span><b>--danger</b><code>#b4533f</code></div>
+<div class="sw"><span class="chip" style="background:rgba(0, 0, 0, 0.05)"></span><b>--hover</b><code>rgba(0, 0, 0, 0.05)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(51, 118, 159, 0.45)"></span><b>--focus</b><code>rgba(51, 118, 159, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(51, 118, 159, 0.28)"></span><b>--glow</b><code>rgba(51, 118, 159, 0.28)</code></div>
+</div>
+<div class="pal" style="background:#171c20;color:#eef3f6"><h4>dark</h4>
+<div class="sw"><span class="chip" style="background:#171c20"></span><b>--bg</b><code>#171c20</code></div>
+<div class="sw"><span class="chip" style="background:#20272c"></span><b>--surface</b><code>#20272c</code></div>
+<div class="sw"><span class="chip" style="background:#2e373e"></span><b>--border</b><code>#2e373e</code></div>
+<div class="sw"><span class="chip" style="background:#eef3f6"></span><b>--text</b><code>#eef3f6</code></div>
+<div class="sw"><span class="chip" style="background:#94a2ad"></span><b>--muted</b><code>#94a2ad</code></div>
+<div class="sw"><span class="chip" style="background:#64717b"></span><b>--faint</b><code>#64717b</code></div>
+<div class="sw"><span class="chip" style="background:#97a1a9"></span><b>--subtle</b><code>#97a1a9</code></div>
+<div class="sw"><span class="chip" style="background:#66737d"></span><b>--control-border</b><code>#66737d</code></div>
+<div class="sw"><span class="chip" style="background:#313b43"></span><b>--track</b><code>#313b43</code></div>
+<div class="sw"><span class="chip" style="background:#7bb6db"></span><b>--accent</b><code>#7bb6db</code></div>
+<div class="sw"><span class="chip" style="background:#7bb6db"></span><b>--accent-hover</b><code>#7bb6db</code></div>
+<div class="sw"><span class="chip" style="background:#0f2230"></span><b>--accent-text</b><code>#0f2230</code></div>
+<div class="sw"><span class="chip" style="background:rgba(123, 182, 219, 0.16)"></span><b>--accent-soft</b><code>rgba(123, 182, 219, 0.16)</code></div>
+<div class="sw"><span class="chip" style="background:#e08a76"></span><b>--danger</b><code>#e08a76</code></div>
+<div class="sw"><span class="chip" style="background:rgba(255, 255, 255, 0.07)"></span><b>--hover</b><code>rgba(255, 255, 255, 0.07)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(123, 182, 219, 0.45)"></span><b>--focus</b><code>rgba(123, 182, 219, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(123, 182, 219, 0.32)"></span><b>--glow</b><code>rgba(123, 182, 219, 0.32)</code></div>
+</div>
+</div></div>
+<div class="theme"><h3>Graphite</h3><div class="row">
+<div class="pal" style="background:#f5f5f5;color:#111111"><h4>light</h4>
+<div class="sw"><span class="chip" style="background:#f5f5f5"></span><b>--bg</b><code>#f5f5f5</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--surface</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:#e5e5e5"></span><b>--border</b><code>#e5e5e5</code></div>
+<div class="sw"><span class="chip" style="background:#111111"></span><b>--text</b><code>#111111</code></div>
+<div class="sw"><span class="chip" style="background:#676767"></span><b>--muted</b><code>#676767</code></div>
+<div class="sw"><span class="chip" style="background:#a3a3a3"></span><b>--faint</b><code>#a3a3a3</code></div>
+<div class="sw"><span class="chip" style="background:#676767"></span><b>--subtle</b><code>#676767</code></div>
+<div class="sw"><span class="chip" style="background:#8b8b8b"></span><b>--control-border</b><code>#8b8b8b</code></div>
+<div class="sw"><span class="chip" style="background:#ebebeb"></span><b>--track</b><code>#ebebeb</code></div>
+<div class="sw"><span class="chip" style="background:#2b2b2b"></span><b>--accent</b><code>#2b2b2b</code></div>
+<div class="sw"><span class="chip" style="background:#2b2b2b"></span><b>--accent-hover</b><code>#2b2b2b</code></div>
+<div class="sw"><span class="chip" style="background:#ffffff"></span><b>--accent-text</b><code>#ffffff</code></div>
+<div class="sw"><span class="chip" style="background:rgba(43, 43, 43, 0.12)"></span><b>--accent-soft</b><code>rgba(43, 43, 43, 0.12)</code></div>
+<div class="sw"><span class="chip" style="background:#b4533f"></span><b>--danger</b><code>#b4533f</code></div>
+<div class="sw"><span class="chip" style="background:rgba(0, 0, 0, 0.05)"></span><b>--hover</b><code>rgba(0, 0, 0, 0.05)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(43, 43, 43, 0.45)"></span><b>--focus</b><code>rgba(43, 43, 43, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(43, 43, 43, 0.28)"></span><b>--glow</b><code>rgba(43, 43, 43, 0.28)</code></div>
+</div>
+<div class="pal" style="background:#161616;color:#f5f5f5"><h4>dark</h4>
+<div class="sw"><span class="chip" style="background:#161616"></span><b>--bg</b><code>#161616</code></div>
+<div class="sw"><span class="chip" style="background:#1f1f1f"></span><b>--surface</b><code>#1f1f1f</code></div>
+<div class="sw"><span class="chip" style="background:#2e2e2e"></span><b>--border</b><code>#2e2e2e</code></div>
+<div class="sw"><span class="chip" style="background:#f5f5f5"></span><b>--text</b><code>#f5f5f5</code></div>
+<div class="sw"><span class="chip" style="background:#9a9a9a"></span><b>--muted</b><code>#9a9a9a</code></div>
+<div class="sw"><span class="chip" style="background:#666666"></span><b>--faint</b><code>#666666</code></div>
+<div class="sw"><span class="chip" style="background:#989898"></span><b>--subtle</b><code>#989898</code></div>
+<div class="sw"><span class="chip" style="background:#6c6c6c"></span><b>--control-border</b><code>#6c6c6c</code></div>
+<div class="sw"><span class="chip" style="background:#333333"></span><b>--track</b><code>#333333</code></div>
+<div class="sw"><span class="chip" style="background:#e6e6e6"></span><b>--accent</b><code>#e6e6e6</code></div>
+<div class="sw"><span class="chip" style="background:#e6e6e6"></span><b>--accent-hover</b><code>#e6e6e6</code></div>
+<div class="sw"><span class="chip" style="background:#111111"></span><b>--accent-text</b><code>#111111</code></div>
+<div class="sw"><span class="chip" style="background:rgba(230, 230, 230, 0.16)"></span><b>--accent-soft</b><code>rgba(230, 230, 230, 0.16)</code></div>
+<div class="sw"><span class="chip" style="background:#e08a76"></span><b>--danger</b><code>#e08a76</code></div>
+<div class="sw"><span class="chip" style="background:rgba(255, 255, 255, 0.07)"></span><b>--hover</b><code>rgba(255, 255, 255, 0.07)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(230, 230, 230, 0.45)"></span><b>--focus</b><code>rgba(230, 230, 230, 0.45)</code></div>
+<div class="sw"><span class="chip" style="background:rgba(230, 230, 230, 0.32)"></span><b>--glow</b><code>rgba(230, 230, 230, 0.32)</code></div>
+</div>
+</div></div>
+<h2>Typography</h2><p>The Mac's system font (SF Pro). Base 13 px, line height 1.4.</p>
+<div class="type"><span class="m">72 px · 200<br>Break countdown</span><span style="font-size:72px;font-weight:200;line-height:1.15">25:00</span></div>
+<div class="type"><span class="m">28 px · 600<br>Break title</span><span style="font-size:28px;font-weight:600;line-height:1.15;letter-spacing:-.02em">Stand up</span></div>
+<div class="type"><span class="m">17 px · 300<br>Row countdown</span><span style="font-size:17px;font-weight:300;line-height:1.15">24:48</span></div>
+<div class="type"><span class="m">15 px · 600<br>Wordmark</span><span style="font-size:15px;font-weight:600;line-height:1.15">Otium</span></div>
+<div class="type"><span class="m">13 px · 600<br>Screen title / names</span><span style="font-size:13px;font-weight:600;line-height:1.15">Edit reminders</span></div>
+<div class="type"><span class="m">13 px · 400<br>Body</span><span style="font-size:13px;font-weight:400;line-height:1.15">Every change applies straight away</span></div>
+<div class="type"><span class="m">12 px · 500<br>Text buttons, hints</span><span style="font-size:12px;font-weight:500;line-height:1.15">Show me</span></div>
+<div class="type"><span class="m">11 px · 400<br>Detail line, small labels</span><span style="font-size:11px;font-weight:400;line-height:1.15">Paused · every 20 min + 1 min break</span></div>
+<div class="type"><span class="m">10 px · 600<br>Pill</span><span style="font-size:10px;font-weight:600;line-height:1.15">ON BREAK</span></div>
+<h2>Corner radii</h2><div class="rad">
+<div style="border-radius:4px">4</div>
+<div style="border-radius:6px">6</div>
+<div style="border-radius:8px">8</div>
+<div style="border-radius:10px">10</div>
+<div style="border-radius:12px">12</div>
+<div style="border-radius:14px">14</div>
+<div style="border-radius:999px">pill</div>
+<div style="border-radius:50%">50%</div></div>
+<h2>Elevation</h2><div class="sh"><div style="box-shadow:0 1px 2px rgba(0,0,0,.2)">Knob / small lift</div><div style="box-shadow:0 6px 16px -8px rgba(0,0,0,.28)">Glance tile hover</div><div style="box-shadow:0 8px 20px -8px rgba(0,0,0,.35)">Focus menu</div><div style="box-shadow:0 0 0 2px #fff,0 0 0 4px #4f7f6f">Keyboard focus ring</div></div>
+<h2>Contrast</h2><table><tr><th>Pair</th><th>Needs</th><th>Lowest across the 12 palettes</th><th></th></tr>
+<tr><td><code>--text</code> on <code>--bg</code></td><td>4.5 : 1</td><td>12.22 : 1</td><td>passes</td></tr>
+<tr><td><code>--subtle</code> on <code>--bg</code></td><td>4.5 : 1</td><td>5.13 : 1</td><td>passes</td></tr>
+<tr><td><code>--subtle</code> on <code>--surface</code></td><td>4.5 : 1</td><td>5.51 : 1</td><td>passes</td></tr>
+<tr><td><code>--muted</code> on <code>--surface</code></td><td>4.5 : 1</td><td>5.48 : 1</td><td>passes</td></tr>
+<tr><td><code>--accent-text</code> on <code>--accent</code></td><td>4.5 : 1</td><td>3.59 : 1</td><td>below the minimum (Dusk and Dawn light)</td></tr>
+<tr><td><code>--control-border</code> on <code>--bg</code></td><td>3 : 1</td><td>3.11 : 1</td><td>passes</td></tr>
+<tr><td><code>--control-border</code> on <code>--surface</code></td><td>3 : 1</td><td>3.10 : 1</td><td>passes</td></tr>
+<tr><td><code>--accent</code> on <code>--surface</code></td><td>3 : 1</td><td>3.59 : 1</td><td>passes</td></tr>
+</table></main></body></html>
