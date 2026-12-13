@@ -51,7 +51,7 @@ function GlanceTile({
           ? `Break · ${formatMinutes(t.remainingMs)}`
           : formatMinutes(t.remainingMs)
   // During the break, show the break time rather than Snooze.
-  const fired = recentlyFired(t) && !cooldown
+  const fired = recentlyFired(t) && running
 
   return (
     <section

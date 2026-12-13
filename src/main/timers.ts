@@ -149,6 +149,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
   /** "Remind me again in 5 minutes", then the normal rhythm resumes. */
   snooze(id: string): void {
     const t = this.get(id)
+    // A paused or stopped reminder isn't counting, so there is nothing to put off (and snoozing would start it).
+    if (t.status === 'paused' || t.status === 'stopped') return
     const ms = SNOOZE_MINUTES * MINUTE
     t.cycleMs = ms
     t.remainingMs = ms
