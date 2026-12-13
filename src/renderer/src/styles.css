@@ -12,6 +12,9 @@
   --accent: #4f7f6f;
   --accent-hover: #44705f;
   --accent-text: #ffffff;
+  /* Fill behind accent-text (filled buttons and pills). Same as the accent, except in themes where white on the accent is too faint. */
+  --accent-strong: var(--accent);
+  --accent-strong-hover: var(--accent-hover);
   --accent-soft: rgba(79, 127, 111, 0.12);
   --danger: #b4533f;
   --hover: rgba(0, 0, 0, 0.05);
@@ -185,7 +188,7 @@ select:focus-visible {
 }
 
 .icon-button.primary:hover {
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--accent-text);
 }
 
@@ -226,13 +229,13 @@ select:focus-visible {
 }
 
 .button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
   color: var(--accent-text);
 }
 
 .button.primary:hover {
-  background: var(--accent-hover);
+  background: var(--accent-strong-hover);
 }
 
 .button:disabled {
@@ -1255,7 +1258,7 @@ select:focus-visible {
 }
 
 .lrow-toggle:hover {
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--accent-text);
 }
 
@@ -1530,7 +1533,7 @@ select:focus-visible {
   flex-shrink: 0;
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--accent-text);
   font-size: 10px;
   font-weight: 600;
