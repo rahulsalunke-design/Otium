@@ -2,6 +2,10 @@
 
 Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
+## Unreleased
+
+- **Snooze only while counting.** A paused, stopped or on-break reminder no longer shows Snooze (it used to start a paused reminder). The line now reads "Paused · every 20 min + 1 min break", and Snooze stays visible even when the schedule is long.
+
 ## v2.0 (December 2026)
 
 Otium grows from a simple timer into something that looks after your breaks.

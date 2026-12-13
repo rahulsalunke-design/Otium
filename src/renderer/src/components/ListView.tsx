@@ -128,17 +128,22 @@ function ListRow({
       </div>
 
       <div className="lrow-detail">
-        <span>{detailLine(t)}</span>
-        <span aria-hidden="true">·</span>
-        <button
-          type="button"
-          className="lrow-snooze"
-          onClick={() => onAction('snooze')}
-          title="Remind me again in 5 minutes"
-          aria-label={`Snooze ${t.label} for 5 minutes`}
-        >
-          Snooze 5 min
-        </button>
+        <span className="lrow-detail-text">{detailLine(t)}</span>
+        {/* Snooze only makes sense while it's counting down. When paused, stopped or on a break it's left out, not greyed out. */}
+        {running && (
+          <>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              className="lrow-snooze"
+              onClick={() => onAction('snooze')}
+              title="Remind me again in 5 minutes"
+              aria-label={`Snooze ${t.label} for 5 minutes`}
+            >
+              Snooze 5 min
+            </button>
+          </>
+        )}
       </div>
     </section>
   )
