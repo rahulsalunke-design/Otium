@@ -4,6 +4,7 @@ Each version is a tag on GitHub (and a GitHub Release). The newest is first. For
 
 ## Unreleased
 
+- **Readable small accent text.** Snooze, Undo, Show me, the Focus pill and break times use a new `--accent-ink`, deeper than the accent in the Dusk, Dawn, Travertine and Tide light themes, so they reach the 4.5 : 1 contrast minimum. Dark themes are unchanged in look.
 - **Readable button labels in Dusk and Dawn light.** Filled buttons and the "On break" pill use a slightly deeper fill (new `--accent-strong`) so the white label reaches the 4.5 : 1 contrast minimum. Other themes and the rings, links and tints are unchanged.
 - **Snooze only while counting.** A paused, stopped or on-break reminder no longer shows Snooze (it used to start a paused reminder). The line now reads "Paused · every 20 min + 1 min break", and Snooze stays visible even when the schedule is long.
 

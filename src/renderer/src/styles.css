@@ -15,6 +15,8 @@
   /* Fill behind accent-text (filled buttons and pills). Same as the accent, except in themes where white on the accent is too faint. */
   --accent-strong: var(--accent);
   --accent-strong-hover: var(--accent-hover);
+  /* Colour for small accent-coloured text (links, Snooze, the Focus pill). Deeper than the accent in light themes where the accent is too faint as text. */
+  --accent-ink: var(--accent-hover);
   --accent-soft: rgba(79, 127, 111, 0.12);
   --danger: #b4533f;
   --hover: rgba(0, 0, 0, 0.05);
@@ -195,7 +197,7 @@ select:focus-visible {
 .text-button {
   font-size: 12px;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-ink);
   padding: 2px 6px;
   margin: -2px -6px;
   border-radius: 6px;
@@ -363,7 +365,7 @@ select:focus-visible {
   height: 30px;
   border: 1px dashed var(--border);
   border-radius: 8px;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 500;
 }
 
@@ -1300,7 +1302,7 @@ select:focus-visible {
   flex: none;
   font-size: 11px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-ink);
   border-radius: 4px;
 }
 
@@ -1514,7 +1516,7 @@ select:focus-visible {
 .lrow.is-cooldown .lrow-time,
 .lrow.is-cooldown .lrow-detail,
 .glance-tile.is-cooldown .glance-time {
-  color: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
 .lrow-name {
@@ -1834,7 +1836,7 @@ html[data-pet] body {
 .pet-timer {
   margin-top: 6px;
   font-size: 12px;
-  color: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
 .pet-timer span {
@@ -2102,7 +2104,7 @@ button.focus-pill[aria-expanded='true'] {
 
 .focus-pill.is-on {
   background: var(--accent-soft);
-  color: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
 .focus-menu {

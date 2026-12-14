@@ -22,6 +22,7 @@
   --hover: rgba(0, 0, 0, 0.05);
   --accent-strong: #b25f3a; /* deeper than the accent so white text reaches 4.5:1 */
   --accent-strong-hover: #a3552f;
+  --accent-ink: #995132; /* deeper, so small accent text reaches 4.5:1 */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -44,6 +45,7 @@
     --hover: rgba(255, 255, 255, 0.07);
     --accent-strong: var(--accent);
     --accent-strong-hover: var(--accent-hover);
+    --accent-ink: var(--accent-hover);
   }
 }
 
@@ -67,6 +69,7 @@
   --hover: rgba(0, 0, 0, 0.05);
   --accent-strong: #c05067; /* deeper than the accent so white text reaches 4.5:1 */
   --accent-strong-hover: #b0455c;
+  --accent-ink: #ad3f56; /* deeper, so small accent text reaches 4.5:1 */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -89,6 +92,7 @@
     --hover: rgba(255, 255, 255, 0.07);
     --accent-strong: var(--accent);
     --accent-strong-hover: var(--accent-hover);
+    --accent-ink: var(--accent-hover);
   }
 }
 
@@ -110,6 +114,7 @@
   --focus: rgba(108, 119, 69, 0.45);
   --glow: rgba(108, 119, 69, 0.28);
   --hover: rgba(0, 0, 0, 0.05);
+  --accent-ink: #5a643a; /* deeper, so small accent text reaches 4.5:1 */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -130,6 +135,7 @@
     --focus: rgba(179, 189, 134, 0.45);
     --glow: rgba(179, 189, 134, 0.32);
     --hover: rgba(255, 255, 255, 0.07);
+    --accent-ink: var(--accent-hover);
   }
 }
 
@@ -151,6 +157,7 @@
   --focus: rgba(51, 118, 159, 0.45);
   --glow: rgba(51, 118, 159, 0.28);
   --hover: rgba(0, 0, 0, 0.05);
+  --accent-ink: #2e6b90; /* deeper, so small accent text reaches 4.5:1 */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -171,6 +178,7 @@
     --focus: rgba(123, 182, 219, 0.45);
     --glow: rgba(123, 182, 219, 0.32);
     --hover: rgba(255, 255, 255, 0.07);
+    --accent-ink: var(--accent-hover);
   }
 }
 

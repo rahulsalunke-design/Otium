@@ -26,7 +26,7 @@ The visual rules behind Otium: colours, type, shape, spacing, motion and every c
 
 ### Roles
 
-Every theme defines the same 19 colour tokens:
+Every theme defines the same 20 colour tokens:
 
 | Token | Used for |
 |---|---|
@@ -44,6 +44,7 @@ Every theme defines the same 19 colour tokens:
 | `--accent-text` | Text on an accent background |
 | `--accent-strong` | Fill behind accent text (filled buttons and pills); equals the accent except Dusk and Dawn light |
 | `--accent-strong-hover` | Hover state of that fill |
+| `--accent-ink` | Small accent-coloured text (Snooze, Undo, Show me, the Focus pill, break times); equals the hover accent except in four light themes, where it is deeper |
 | `--accent-soft` | Light tint of the accent (selected, tinted rows) |
 | `--danger` | Errors and delete |
 | `--hover` | Row and button hover |
@@ -72,6 +73,7 @@ Values are exact. Light first, then dark. (`--accent-soft`, `--hover`, `--focus`
 | `--accent-text` | `#ffffff` | `#13201c` |
 | `--accent-strong` | `#4f7f6f` | `#7fb09f` |
 | `--accent-strong-hover` | `#44705f` | `#91bfae` |
+| `--accent-ink` | `#44705f` | `#91bfae` |
 | `--accent-soft` | `rgba(79, 127, 111, 0.12)` | `rgba(127, 176, 159, 0.16)` |
 | `--danger` | `#b4533f` | `#e08a76` |
 | `--hover` | `rgba(0, 0, 0, 0.05)` | `rgba(255, 255, 255, 0.07)` |
@@ -96,6 +98,7 @@ Values are exact. Light first, then dark. (`--accent-soft`, `--hover`, `--focus`
 | `--accent-text` | `#ffffff` | `#2a1810` |
 | `--accent-strong` | `#b25f3a` | `#e9a07a` |
 | `--accent-strong-hover` | `#a3552f` | `#e9a07a` |
+| `--accent-ink` | `#995132` | `#e9a07a` |
 | `--accent-soft` | `rgba(194, 106, 67, 0.12)` | `rgba(233, 160, 122, 0.16)` |
 | `--danger` | `#b4533f` | `#e08a76` |
 | `--hover` | `rgba(0, 0, 0, 0.05)` | `rgba(255, 255, 255, 0.07)` |
@@ -120,6 +123,7 @@ Values are exact. Light first, then dark. (`--accent-soft`, `--hover`, `--focus`
 | `--accent-text` | `#ffffff` | `#2b1419` |
 | `--accent-strong` | `#c05067` | `#f0a3b1` |
 | `--accent-strong-hover` | `#b0455c` | `#f0a3b1` |
+| `--accent-ink` | `#ad3f56` | `#f0a3b1` |
 | `--accent-soft` | `rgba(201, 106, 126, 0.12)` | `rgba(240, 163, 177, 0.16)` |
 | `--danger` | `#b4533f` | `#e08a76` |
 | `--hover` | `rgba(0, 0, 0, 0.05)` | `rgba(255, 255, 255, 0.07)` |
@@ -144,6 +148,7 @@ Values are exact. Light first, then dark. (`--accent-soft`, `--hover`, `--focus`
 | `--accent-text` | `#ffffff` | `#1e2110` |
 | `--accent-strong` | `#6c7745` | `#b3bd86` |
 | `--accent-strong-hover` | `#6c7745` | `#b3bd86` |
+| `--accent-ink` | `#5a643a` | `#b3bd86` |
 | `--accent-soft` | `rgba(108, 119, 69, 0.12)` | `rgba(179, 189, 134, 0.16)` |
 | `--danger` | `#b4533f` | `#e08a76` |
 | `--hover` | `rgba(0, 0, 0, 0.05)` | `rgba(255, 255, 255, 0.07)` |
@@ -168,6 +173,7 @@ Values are exact. Light first, then dark. (`--accent-soft`, `--hover`, `--focus`
 | `--accent-text` | `#ffffff` | `#0f2230` |
 | `--accent-strong` | `#33769f` | `#7bb6db` |
 | `--accent-strong-hover` | `#33769f` | `#7bb6db` |
+| `--accent-ink` | `#2e6b90` | `#7bb6db` |
 | `--accent-soft` | `rgba(51, 118, 159, 0.12)` | `rgba(123, 182, 219, 0.16)` |
 | `--danger` | `#b4533f` | `#e08a76` |
 | `--hover` | `rgba(0, 0, 0, 0.05)` | `rgba(255, 255, 255, 0.07)` |
@@ -192,6 +198,7 @@ Values are exact. Light first, then dark. (`--accent-soft`, `--hover`, `--focus`
 | `--accent-text` | `#ffffff` | `#111111` |
 | `--accent-strong` | `#2b2b2b` | `#e6e6e6` |
 | `--accent-strong-hover` | `#2b2b2b` | `#e6e6e6` |
+| `--accent-ink` | `#2b2b2b` | `#e6e6e6` |
 | `--accent-soft` | `rgba(43, 43, 43, 0.12)` | `rgba(230, 230, 230, 0.16)` |
 | `--danger` | `#b4533f` | `#e08a76` |
 | `--hover` | `rgba(0, 0, 0, 0.05)` | `rgba(255, 255, 255, 0.07)` |
@@ -212,10 +219,11 @@ Contrast was calculated from the real values above, for every theme in light and
 | Edges of fields and switch on the panel (`--control-border` on `--bg`) | 3 : 1 | 3.11 : 1 (Travertine light) | passes in all 12 |
 | Edges of fields and switch on cards (`--control-border` on `--surface`) | 3 : 1 | 3.10 : 1 (Dawn dark) | passes in all 12 |
 | Rings and focus on cards (`--accent` on `--surface`) | 3 : 1 | 3.59 : 1 (Dawn light) | passes in all 12 |
+| Small accent text (`--accent-ink` on card, panel and soft tint) | 4.5 : 1 | 4.56 : 1 (Sage light) | passes in all 12 |
 
 **Note on `--accent-strong`.** Filled buttons and the "On break" pill use `--accent-strong` for their fill. It equals `--accent` in every theme except **Dusk light** (`#b25f3a`) and **Dawn light** (`#c05067`), where white on the plain accent was too faint (3.86 : 1 and 3.59 : 1). Rings, links and tints keep the brighter accent.
 
-**Known gaps (small accent-coloured text).** Links and text buttons in the accent colour (Snooze, Undo, Show me) are 11-12 px text, so they need 4.5 : 1 on the card colour. They reach it in most themes but not in **Dusk light** (3.81 : 1), **Dawn light** (3.59 : 1) and just miss in **Travertine light** (4.46 : 1). The Focus pill while on (accent text on the soft accent tint) is also under 4.5 : 1 in the Dusk, Dawn, Travertine and Tide light themes (about 3.0-4.0 : 1). A deeper text-only accent for those themes would fix both; not done yet.
+**Small accent text.** Links and text buttons in the accent colour (Snooze, Undo, Show me), the Focus pill while on, and break times are 11-12 px text, so they use `--accent-ink` instead of the plain accent. Checked against the card colour, the panel colour and the soft accent tint behind them, all 12 palettes reach 4.5 : 1 (lowest 4.56 : 1, Sage light). In Dusk, Dawn, Travertine and Tide light, `--accent-ink` is a deeper shade of the accent (`#995132`, `#ad3f56`, `#5a643a`, `#2e6b90`); icons, rings and fills keep the brighter accent.
 
 **If you change a colour, keep these ratios.** The easy way to break them is lightening `--subtle` or `--muted`, or choosing an accent that's too pale for white button text.
 
