@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { LayoutGrid, List, Palette, Pencil } from 'lucide-react'
+import { LayoutGrid, List } from 'lucide-react'
 import { DEFAULT_APPEARANCE, themeForTime, type Appearance, type PanelView } from '@shared/types'
 import { useTimers } from './hooks/useTimers'
 import { ListView } from './components/ListView'
@@ -7,6 +7,7 @@ import { GlanceView } from './components/GlanceView'
 import { ReminderEditor } from './components/ReminderEditor'
 import { AppearanceSection } from './components/AppearanceSection'
 import { FocusControl } from './components/FocusControl'
+import { MoreMenu } from './components/MoreMenu'
 import { useFocus } from './hooks/useFocus'
 import { BackIcon, PowerIcon } from './components/Icons'
 import { radioKeyDown } from './lib/radioKeys'
@@ -41,8 +42,6 @@ function applyAppearance(a: Appearance, now: Date): void {
   else delete root.dataset.glass
 }
 
-const ICON = { size: 15, strokeWidth: 1.75, 'aria-hidden': true } as const
-
 export function App() {
   const timers = useTimers()
   const focus = useFocus()
@@ -53,10 +52,7 @@ export function App() {
   const headerRef = useRef<HTMLElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const backRef = useRef<HTMLButtonElement>(null)
-  const editRef = useRef<HTMLButtonElement>(null)
-  const paletteRef = useRef<HTMLButtonElement>(null)
-  /** The screen we last came back from, so focus returns to the button that opened it. */
-  const cameFrom = useRef<View>('timers')
+  const moreRef = useRef<HTMLButtonElement>(null)
   const firstRender = useRef(true)
   /** Set briefly after switching List ↔ Glance, so the window glides to its new height. */
   const glideResize = useRef(false)
@@ -117,7 +113,7 @@ export function App() {
   }, [])
 
   // Switching screens replaces the buttons, so move focus on purpose: to Back
-  // when a screen opens, and to the button that opened it on the way back.
+  // when a screen opens, and to the … button on the way back.
   // (Otherwise keyboard and VoiceOver users land at the top of the page.)
   useEffect(() => {
     if (firstRender.current) {
@@ -125,7 +121,7 @@ export function App() {
       return
     }
     if (view !== 'timers') backRef.current?.focus()
-    else (cameFrom.current === 'appearance' ? paletteRef : editRef).current?.focus()
+    else moreRef.current?.focus()
   }, [view])
 
   /** Lets the window glide to its new height for the next half second. */
@@ -145,7 +141,6 @@ export function App() {
   }
 
   const goBack = () => {
-    cameFrom.current = view
     goTo('timers')
   }
 
@@ -230,27 +225,7 @@ export function App() {
         <div className="header-actions">
           <FocusControl focus={focus} />
           {viewToggle}
-          <button
-            type="button"
-            className="icon-button"
-            ref={editRef}
-            onClick={() => goTo('edit')}
-            aria-label="Edit reminders"
-            title="Edit reminders"
-          >
-            <Pencil {...ICON} size={14} />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            ref={paletteRef}
-            onClick={() => goTo('appearance')}
-            aria-label="Appearance"
-            title="Appearance"
-          >
-            <Palette {...ICON} />
-          </button>
-          {quitButton}
+          <MoreMenu ref={moreRef} onEdit={() => goTo('edit')} onAppearance={() => goTo('appearance')} />
         </div>
       </>
     )

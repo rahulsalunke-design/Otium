@@ -293,9 +293,10 @@ An optional background: the panel and cards become partly see-through, using `co
 
 | Component | Spec | Notes |
 |---|---|---|
-| **Wordmark and header** | "Otium" in 15/600, then the controls. Padding `12 12 8 16`. Screens other than the timers use a header of Back · title (13/600) · Quit. | Header layout is being reconsidered (see the layout variations in the conversation). |
-| **Icon button** | 28 × 28, radius 8, icon 15 px (stroke 1.75), colour `--muted`; hover shows `--hover` background and `--text` colour. | Used for Edit, Appearance, Quit and Back. |
+| **Wordmark and header** | "Otium" in 15/600, then three things: the Focus pill, the List/Glance switch and the "…" button. Padding `12 12 8 16`. Screens other than the timers use a header of Back · title (13/600) · Quit. | Kept light on purpose: frequent controls stay in the header, rare ones live in the "…" menu. |
+| **Icon button** | 28 × 28, radius 8, icon 15 px (stroke 1.75), colour `--muted`; hover shows `--hover` background and `--text` colour. | Used for "…" (More), Quit and Back. |
 | **View switch (List / Glance)** | A segmented control: `--hover` track, padding 2, radius 8; each segment 26 × 22, radius 6; the highlight slides between them. Arrow keys move between segments. | Remembers your last choice. |
+| **"…" menu (More)** | An icon button (16 px ellipsis) that opens a menu: min 170 px wide, radius 10, `--surface`, border, soft shadow; items 12 px with a 14 px icon: **Edit reminders**, **Appearance**, a divider, **Quit Otium**. Arrow keys move, Esc closes and returns focus to the button, clicking outside closes; coming back from Edit or Appearance returns focus to it. | The timers area is at least 112 px tall, so this menu and the Focus menu are never cut off when only one or two reminders are on. |
 | **Focus pill and menu** | Pill: 24 px high, radius 999, 11/500; shows "Focus ▾", and while on, the time left in `--accent-soft`. Menu: min 140 px, radius 10, `--surface`, border, soft shadow; items 12 px. | Opens with arrow keys, closes with Esc. |
 | **Button** | 28 px high, padding 0 14, radius 8, 500 weight, `--surface` with a `--border` edge. **Primary:** `--accent` fill with `--accent-text`. | Primary is used once per screen (for example End focus). |
 | **Text button** | 12/500 in `--accent`, small padding that doesn't shift the layout, radius 6. | Show me (pets), Undo. |
@@ -361,7 +362,7 @@ Named animations in the code: `view-in`, `item-in`, `tile-in`, `screen-in-forwar
 | Accent colours and backgrounds inside a theme (re-check the contrast table) | Panel width (320 px): the window code, list rows and Glance grid all assume it | The system font: it keeps the app native and legible |
 | Adding a new theme (copy a block in `themes.css`, add it to `THEMES`) | Row height (46 px) and ring sizes: the layout is a grid built on them | The contrast minimums (4.5 : 1 text, 3 : 1 edges) |
 | Corner radii and shadows | The type scale: sizes are paired with weights and colours | The solid focus ring and visible edges on controls |
-| Animation timings | Header contents (under review) | Respecting Reduce Motion |
+| Animation timings | What lives in the "…" menu versus the header | Respecting Reduce Motion |
 | Pet drawings and habits | Adding more accent colours: the design assumes one accent per theme | Snooze only while a reminder is counting down |
 
 *When a component or token changes, update this document in the same change.*
