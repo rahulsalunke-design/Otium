@@ -2,7 +2,9 @@
 
 Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
-## Unreleased
+## v2.1 (16 December 2026)
+
+A calmer header.
 
 - **A quieter header.** The header keeps only the Focus pill, the List/Glance switch and a new **…** button. Edit reminders, Appearance and Quit moved into that menu. The window is also always tall enough for the Focus and … menus to open fully, even with a single reminder.
 

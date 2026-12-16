@@ -15,6 +15,7 @@ Short version of the whole story: Otium started as three fixed timers. Then it b
 |---|---|---|
 | **v1.0** | 24 Nov 2026 | [1 First build](#1-first-build-called-pause) · [2 A new name](#2-a-new-name-otium) · [3 Custom reminders](#3-custom-reminders) · [4 Reminder sounds](#4-reminder-sounds) · [5 Quit in the header](#5-quit-in-the-header) · [6 Icons and Glance view](#6-icons-and-glance-view) · [7 Compact list view](#7-compact-list-view) · [8 Themes](#8-themes) · [9 Split editing](#9-split-editing) · [10 Reset button](#10-reset-button) · [11 Instant editing](#11-instant-editing) · [12 Start when Otium opens](#12-start-when-otium-opens) |
 | **v2.0** | 12 Dec 2026 | [13 Accessibility pass](#13-accessibility-pass) · [14 Cooldown](#14-cooldown) · [15 A break that looks like rest](#15-a-break-that-looks-like-rest) · [16 Full-screen break](#16-full-screen-break) · [17 Break pets](#17-break-pets) · [18 Focus mode](#18-focus-mode) |
+| **v2.1** | 16 Dec 2026 | [19 A quieter header](#19-a-quieter-header) |
 
 The accessibility pass (28 Nov) came after the v1.0 tag, so it belongs to v2.0.
 
@@ -220,6 +221,21 @@ The accessibility pass (28 Nov) came after the v1.0 tag, so it belongs to v2.0.
 **Why it works.** A way to say "not now", with no effort in the moment.
 
 **Not yet.** It can't notice a meeting by itself (from a Mac Focus mode, a calendar event or the mic being in use).
+
+---
+
+# Version 2.1
+
+## 19. A quieter header
+`v2.1` · 16 Dec 2026 · [`19-quieter-header`](screenshots/19-quieter-header)
+
+**The problem.** The header had grown crowded: the name, the Focus pill, the List/Glance switch and three icon buttons all fought for one line. They were also different kinds of thing: a status, a view option, two screens and a system command.
+
+**What I considered.** Four layouts: a toolbar along the bottom, a rail down the side, a "…" menu, and labelled tabs along the bottom. I turned three of them (bottom toolbar, "…" menu and bottom tabs) into clickable prototypes to try before choosing.
+
+**The solution.** The header keeps what I use often: the Focus pill and the List/Glance switch. Edit reminders, Appearance and Quit moved into one **…** menu. It works from the keyboard, and focus returns to the button when you come back.
+
+**Why it works.** It sorts controls by how often they're used. Rare things are one calm click away, not on show all day.
 
 ---
 
