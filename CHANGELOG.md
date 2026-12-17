@@ -2,7 +2,7 @@
 
 Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
-## Unreleased
+## v2.1.1 (18 December 2026)
 
 - **Hardening.** Closed Electron's built-in debugging doors that an everyday user never needs. Other programs can no longer use Otium as a plain code runner or sneak in startup options, and the app refuses to start if its packaged code has been altered. Looks and behaviour are unchanged. See [SECURITY.md](SECURITY.md).
 
