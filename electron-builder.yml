@@ -13,6 +13,18 @@ files:
   - package.json
 
 asar: true
+
+# Hardening: turn off Electron's debugging doors, which a normal user never
+# needs. Without these, another program on the Mac could borrow Otium's engine
+# to run its own code, or tamper with the app's files.
+electronFuses:
+  runAsNode: false # the app can't be used as a plain Node.js runner
+  enableNodeOptionsEnvironmentVariable: false # ignores NODE_OPTIONS tricks
+  enableNodeCliInspectArguments: false # no --inspect debugging flags
+  enableEmbeddedAsarIntegrityValidation: true # refuses to start if app code was altered
+  onlyLoadAppFromAsar: true # only loads the packaged app code
+  # enableCookieEncryption stays off: Otium stores no cookies, and turning it on can make macOS ask for Keychain access.
+  # grantFileProtocolExtraPrivileges stays on: turning it off stops the packaged app from loading its own screens.
 # Sounds stay as real files so macOS's afplay can read them.
 asarUnpack:
   - resources/sounds/**
