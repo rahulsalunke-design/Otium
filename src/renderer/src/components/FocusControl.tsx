@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronDown, Moon } from 'lucide-react'
 import { FOCUS_CHOICES, type FocusState } from '@shared/types'
-import { formatCountdown } from '../lib/time'
+import { formatFocusLeft, untilTomorrow } from '../lib/time'
 
 /**
  * The Focus pill in the header. Off: a small "Focus" button that opens a menu
- * (30 minutes, 1 hour, until I end it). On: it shows the time left (or "On"),
+ * (30 minutes, 1 hour, until tomorrow, until I end it). On: it shows the time left (or "On"),
  * and the strip under the header has the End focus button.
  */
 export function FocusControl({ focus }: { focus: FocusState }) {
@@ -40,6 +40,9 @@ export function FocusControl({ focus }: { focus: FocusState }) {
     if (open) wrapRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
   }, [open])
 
+  // "Until tomorrow" depends on the time of day, so it is worked out each time the menu opens.
+  const tomorrow = open ? untilTomorrow() : null
+
   if (focus.active) {
     const left = focus.endsAt === null ? null : Math.max(0, focus.endsAt - Date.now())
     return (
@@ -47,10 +50,10 @@ export function FocusControl({ focus }: { focus: FocusState }) {
         className="focus-pill is-on"
         role="status"
         title={left === null ? 'Focus is on until you end it' : 'Focus is on'}
-        aria-label={left === null ? 'Focus is on until you end it' : `Focus is on, ${formatCountdown(left)} left`}
+        aria-label={left === null ? 'Focus is on until you end it' : `Focus is on, ${formatFocusLeft(left)} left`}
       >
         <Moon size={12} strokeWidth={2} aria-hidden="true" />
-        {left === null ? 'On' : formatCountdown(left)}
+        {left === null ? 'On' : formatFocusLeft(left)}
       </span>
     )
   }
@@ -90,7 +93,7 @@ export function FocusControl({ focus }: { focus: FocusState }) {
       </button>
       {open && (
         <div className="focus-menu" role="menu" aria-label="Pause every timer for" onKeyDown={onMenuKey}>
-          {FOCUS_CHOICES.map((c) => (
+          {FOCUS_CHOICES.filter((c) => c.minutes !== null).map((c) => (
             <button
               key={c.label}
               type="button"
@@ -99,6 +102,36 @@ export function FocusControl({ focus }: { focus: FocusState }) {
               onClick={() => {
                 setOpen(false)
                 window.otium.startFocus(c.minutes)
+              }}
+            >
+              {c.label}
+            </button>
+          ))}
+          {tomorrow && (
+            <button
+              type="button"
+              role="menuitem"
+              className="focus-item has-sub"
+              onClick={() => {
+                setOpen(false)
+                window.otium.startFocus(untilTomorrow().minutes)
+              }}
+            >
+              Until tomorrow
+              <span className="focus-item-sub">
+                {tomorrow.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+              </span>
+            </button>
+          )}
+          {FOCUS_CHOICES.filter((c) => c.minutes === null).map((c) => (
+            <button
+              key={c.label}
+              type="button"
+              role="menuitem"
+              className="focus-item"
+              onClick={() => {
+                setOpen(false)
+                window.otium.startFocus(null)
               }}
             >
               {c.label}

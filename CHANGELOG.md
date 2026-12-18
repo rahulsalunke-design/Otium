@@ -2,6 +2,10 @@
 
 Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
+## Unreleased
+
+- **Focus: Until tomorrow.** A fourth Focus choice pauses every timer until 8:00 the next morning (the next 8:00 that is at least 3 hours away), and the menu shows the end time. While focus has more than an hour left, the pill reads like "7h 51m" instead of "471:00".
+
 ## v2.1.1 (18 December 2026)
 
 - **Hardening.** Closed Electron's built-in debugging doors that an everyday user never needs. Other programs can no longer use Otium as a plain code runner or sneak in startup options, and the app refuses to start if its packaged code has been altered. Looks and behaviour are unchanged. See [SECURITY.md](SECURITY.md).

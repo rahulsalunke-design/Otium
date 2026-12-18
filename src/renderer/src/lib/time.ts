@@ -8,6 +8,22 @@ export function formatCountdown(ms: number): string {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
+/** The time left in focus: 23:46 under an hour, "14h 20m" beyond it (seconds would only be noise). */
+export function formatFocusLeft(ms: number): string {
+  if (ms < 3_600_000) return formatCountdown(ms)
+  const m = Math.ceil(ms / 60_000)
+  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`
+}
+
+/** "Until tomorrow" ends at 8:00 in the morning, the next one that is at least 3 hours away. */
+export const TOMORROW_HOUR = 8
+export function untilTomorrow(now = new Date()): { at: Date; minutes: number } {
+  const at = new Date(now)
+  at.setHours(TOMORROW_HOUR, 0, 0, 0)
+  if (at.getTime() - now.getTime() < 3 * 3_600_000) at.setDate(at.getDate() + 1)
+  return { at, minutes: Math.ceil((at.getTime() - now.getTime()) / 60_000) }
+}
+
 /** "24 min" or "1h 5m", for the Glance view: minutes are enough at a glance. */
 export function formatMinutes(ms: number): string {
   const m = Math.max(1, Math.ceil(ms / 60_000))

@@ -216,7 +216,7 @@ The accessibility pass (28 Nov) came after the v1.0 tag, so it belongs to v2.0.
 
 **What I considered.** Two ideas from the future list (stop or start everything, and freeze during meetings) turned out to be the same thing, so I built them as one. Four designs were mocked: a single header button, a Focus pill with a menu, a card on top of the list, and a menu-bar option. The pill won because you choose the length up front and it ends by itself.
 
-**The solution.** A **Focus** pill in the header: choose 30 minutes, 1 hour or until you end it. Every timer pauses and nothing goes off. When it ends, every timer starts again **from its full length**, since a countdown from before a meeting means little afterwards. If the time ran out by itself, a quiet notification says so.
+**The solution.** A **Focus** pill in the header: choose 30 minutes, 1 hour, until tomorrow morning (added after v2.1.1) or until you end it. Every timer pauses and nothing goes off. When it ends, every timer starts again **from its full length**, since a countdown from before a meeting means little afterwards. If the time ran out by itself, a quiet notification says so.
 
 **Why it works.** A way to say "not now", with no effort in the moment.
 

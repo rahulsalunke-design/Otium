@@ -2134,6 +2134,19 @@ button.focus-pill[aria-expanded='true'] {
   white-space: nowrap;
 }
 
+/* "Until tomorrow" shows the time it will end, in a quieter colour. */
+.focus-item.has-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.focus-item-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .focus-item:hover {
   background: var(--hover);
 }

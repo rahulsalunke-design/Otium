@@ -174,7 +174,8 @@ export const FOCUS_CHOICES = [
   { minutes: 60, label: '1 hour' },
   { minutes: null, label: 'Until I end it' }
 ] as const
-export const MAX_FOCUS_MINUTES = 720
+/** Long enough for "until tomorrow morning", which can be up to about 29 hours away. */
+export const MAX_FOCUS_MINUTES = 36 * 60
 
 /** Message names between the panel and the engine. */
 export const IPC = {
