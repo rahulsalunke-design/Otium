@@ -1,3 +1,5 @@
+# Why: made with code so the sounds are original, free to share under the MIT license, and easy
+# to adjust later.
 """Synthesises Otium's reminder sounds as WAV files (plain Python, no extra libraries).
 
 The sounds are original and covered by the project's MIT license.

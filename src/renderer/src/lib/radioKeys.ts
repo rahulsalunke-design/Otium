@@ -1,5 +1,7 @@
 import type { KeyboardEvent } from 'react'
 
+// Why: from the accessibility pass. These groups are drawn as custom buttons, which don't get
+// arrow keys for free, and tabbing through 21 icons one by one would be tiring.
 /**
  * Arrow-key moves for a group of role="radio" buttons (the List/Glance switch,
  * the theme swatches, the icon grid), like a native set of radio buttons:
@@ -15,6 +17,8 @@ export function radioKeyDown(e: KeyboardEvent<HTMLElement>): void {
   const i = radios.indexOf(document.activeElement as HTMLElement)
   if (i < 0 || n === 0) return
 
+  // Why: measured from the screen instead of written down, so it stays right if a grid's
+  // columns change.
   // How many options sit on the first row (all of them if there's one row).
   const top = radios[0].offsetTop
   const perRow = Math.max(1, radios.filter((r) => r.offsetTop === top).length)

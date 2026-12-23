@@ -24,6 +24,8 @@ import {
 } from 'lucide-react'
 import type { IconId } from '@shared/types'
 
+// Why: reminders save a simple word like "water", not a picture. The drawing behind it can
+// change later without touching anyone's saved reminders.
 const ICON_COMPONENTS: Record<IconId, LucideIcon> = {
   stand: PersonStanding,
   water: GlassWater,

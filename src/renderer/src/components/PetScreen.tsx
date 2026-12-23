@@ -6,11 +6,15 @@ import { PetArt } from './PetArt'
 
 const petName = (pet: PetId) => PETS.find((p) => p.id === pet)?.label ?? ''
 
+// Why: same wording as the notification for built-in reminders, so the two never say different
+// things.
 function message(t: TimerSnapshot): { title: string; body: string } {
   const copy = t.builtIn ? BUILT_IN_COPY[t.id] : undefined
   return copy ?? { title: t.label, body: 'Time for a little break.' }
 }
 
+// Why: the pet delivers the reminder in a friendlier voice and shows the time left, so you know
+// how long the break is without opening the panel.
 /**
  * The break pet's little window (see main/petWindow.ts): the pet pops up in
  * the corner with a speech bubble. Clicking the pet or ✕ sends it away.
@@ -28,6 +32,8 @@ export function PetScreen({ id }: { id: string }) {
     })
   }, [])
 
+  // Why: wait for the goodbye animation before closing the window, unless the Mac is set to
+  // reduce motion.
   const leave = () => {
     setLeaving(true)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches

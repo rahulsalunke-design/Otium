@@ -7,10 +7,11 @@ interface Props {
   onChange: (next: Appearance) => void
 }
 
+// Why: "Follow day" isn't one colour, so its swatch shows all three themes it moves through.
 const FOLLOW_DAY_SWATCH = 'conic-gradient(from 200deg, #fdf6f5 0 33%, #f7f7f5 0 66%, #221c22 0)'
 const label = (id: string) => THEMES.find((t) => t.id === id)?.label ?? id
 
-/** Theme swatches and Glass. Changes preview instantly; Save keeps them. */
+/** Theme swatches, Glass and the break pet. Every change applies and saves straight away. */
 export function AppearanceSection({ value, onChange }: Props) {
   const set = (patch: Partial<Appearance>) => onChange({ ...value, ...patch })
   // Picking a pet brings it out for a moment, so you can see it in place.
@@ -19,6 +20,8 @@ export function AppearanceSection({ value, onChange }: Props) {
     if (pet !== 'none') window.otium.previewPet()
   }
 
+  // Why: each swatch shows the light and dark side plus the accent, so you can judge a theme
+  // before picking it.
   const option = (id: ThemeChoice, name: string, background: string, accent?: string) => (
     <button
       key={id}

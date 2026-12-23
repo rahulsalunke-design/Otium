@@ -15,6 +15,7 @@ import { radioKeyDown } from './lib/radioKeys'
 /** timers: the main panel · edit: Edit reminders · appearance: the look. */
 type View = 'timers' | 'edit' | 'appearance'
 
+// Why: you choose List or Glance once and expect it to stay that way next time.
 const VIEW_KEY = 'otium.panelView'
 
 /** The last chosen view (List or Glance). A per-Mac convenience, so storage failures are fine. */
@@ -34,6 +35,8 @@ function savePanelView(view: PanelView): void {
   }
 }
 
+// Why: the look is set in one place at the very top of the page, so a theme can restyle
+// everything without any component knowing about it.
 /** Puts the appearance on <html> so the theme and Glass styles apply. */
 function applyAppearance(a: Appearance, now: Date): void {
   const root = document.documentElement
@@ -42,6 +45,9 @@ function applyAppearance(a: Appearance, now: Date): void {
   else delete root.dataset.glass
 }
 
+// Why: this is the panel's frame. It decides which screen is showing and handles what they
+// share (header, theme, window height, focus), so each screen only has to care about its own
+// content.
 export function App() {
   const timers = useTimers()
   const focus = useFocus()
@@ -82,6 +88,8 @@ export function App() {
     applyAppearance(appearance, new Date())
   }, [appearance, minute])
 
+  // Why: a look is something you judge by seeing it, so there's no Save button between choosing
+  // and seeing.
   // Appearance changes apply and save straight away.
   const changeAppearance = (a: Appearance) => {
     setAppearance(a)
@@ -153,6 +161,7 @@ export function App() {
     savePanelView(next)
   }
 
+  // Why: kept in the header because it's used often, unlike the things in the … menu.
   const viewToggle = (
     <div className="view-toggle" data-view={panelView} role="radiogroup" aria-label="View" onKeyDown={radioKeyDown}>
       <button
@@ -213,6 +222,8 @@ export function App() {
     </>
   )
 
+  // Why: the header used to hold everything and got crowded. The main screen now keeps only
+  // what's used often; the other two screens just need a way back.
   let header
   if (view === 'edit') {
     header = backHeader('Edit reminders')

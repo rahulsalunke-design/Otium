@@ -3,6 +3,8 @@ import { ChevronDown, Moon } from 'lucide-react'
 import { FOCUS_CHOICES, type FocusState } from '@shared/types'
 import { formatFocusLeft, untilTomorrow } from '../lib/time'
 
+// Why: a meeting starts now, so pausing everything has to be quick. A pill with set lengths won
+// over three other designs because you pick the length up front and it ends by itself.
 /**
  * The Focus pill in the header. Off: a small "Focus" button that opens a menu
  * (30 minutes, 1 hour, until tomorrow, until I end it). On: it shows the time left (or "On"),
@@ -43,6 +45,8 @@ export function FocusControl({ focus }: { focus: FocusState }) {
   // "Until tomorrow" depends on the time of day, so it is worked out each time the menu opens.
   const tomorrow = open ? untilTomorrow() : null
 
+  // Why: while focus is on, the pill only shows the time left. Ending it is a full button in the
+  // strip below, where it has room to say what will happen.
   if (focus.active) {
     const left = focus.endsAt === null ? null : Math.max(0, focus.endsAt - Date.now())
     return (
@@ -58,6 +62,8 @@ export function FocusControl({ focus }: { focus: FocusState }) {
     )
   }
 
+  // Why: the menu is custom-drawn, so the keys people expect from a menu (arrows, Esc, Tab)
+  // have to be added by hand.
   const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')]
     const i = items.indexOf(document.activeElement as HTMLElement)

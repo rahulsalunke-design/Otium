@@ -8,6 +8,8 @@ const SIZE = 180
 const STROKE = 7
 const RADIUS = (SIZE - STROKE) / 2 - 1
 
+// Why: a break you can't miss but can always leave. It shows only what helps you rest: what the
+// break is for, how long is left, and two clear ways out.
 /**
  * The full-screen break: a soft grey layer over everything, with the
  * reminder, a breathing ring of dots and the time left. Nothing to type;
@@ -34,6 +36,8 @@ export function BreakScreen({ id }: { id: string }) {
     if (t) closeRef.current?.focus()
   }, [Boolean(t)])
 
+  // Why: for the instant before the times arrive (or after the break ends), show the plain grey
+  // layer rather than wrong or empty numbers.
   if (!t || t.status !== 'cooldown') return <div className="break-screen" />
 
   const every = Math.round(t.durationMs / 60_000)

@@ -1,3 +1,5 @@
+/* Why: themes only change colours, never layout, so every feature works in all of them
+   without extra effort. */
 /* Colour themes. Sage is the default in styles.css; these override its tokens.
    Chosen in Settings → Appearance; set on <html> as data-theme. Values match
    design/theme-concepts/themes.mjs. */
@@ -223,6 +225,7 @@
   }
 }
 
+/* Why: the colours stay partly solid so text is still readable over a busy wallpaper. */
 /* Glass: the window behind the page is macOS's frosted blur, so the page
    draws its backgrounds semi-transparently in the theme's own colours. */
 :root[data-glass],

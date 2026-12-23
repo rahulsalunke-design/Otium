@@ -16,11 +16,14 @@ import { PlayIcon, PlusIcon } from './Icons'
 import { ReminderIcon } from './ReminderIcon'
 import { radioKeyDown } from '../lib/radioKeys'
 
+// Why: while typing "45" the box is briefly empty or just "4". Keeping the raw text stops the
+// field from correcting you mid-word.
 /** A reminder while it's being edited: minutes stay as typed. */
 interface Draft extends Omit<Reminder, 'minutes'> {
   minutes: string
 }
 
+// Why: people think in fives for this (20, 25, 30). Any whole number can still be typed.
 const STEP = 5
 /** Typing (a name or an interval) saves once you pause for this long. */
 const TYPING_SAVE_MS = 600
@@ -28,6 +31,8 @@ const TYPING_SAVE_MS = 600
 const UNDO_MS = 10_000
 const toDraft = (r: Reminder): Draft => ({ ...r, minutes: String(r.minutes) })
 
+// Why: the two things that can be wrong are checked in one place, so the row, the field and the
+// message at the bottom always agree.
 function badMinutes(d: Draft): boolean {
   const n = Number(d.minutes)
   return d.minutes.trim() === '' || !Number.isInteger(n) || n < MIN_MINUTES || n > MAX_MINUTES
@@ -37,6 +42,9 @@ function badName(d: Draft): boolean {
   return !d.builtIn && d.label.trim() === ''
 }
 
+// Why: there used to be Cancel and Done, and people lost changes by leaving without pressing
+// Done. Now the switch means what it looks like, and Undo covers mistakes. Editing happens in
+// the list itself, so the screen doesn't turn into one long form.
 /**
  * Edit reminders: the main list in edit mode. One compact line per reminder;
  * clicking a line opens its details in place. Every change applies straight
@@ -143,6 +151,7 @@ export function ReminderEditor() {
       when
     )
 
+  // Why: Undo should go away by itself, but never while you're reaching for it.
   const startUndoTimer = () => {
     window.clearTimeout(undoTimer.current)
     undoTimer.current = window.setTimeout(() => setUndo(null), UNDO_MS)
@@ -184,6 +193,8 @@ export function ReminderEditor() {
     update(d.id, { minutes: String(Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, next))) })
   }
 
+  // Why: a new reminder opens straight away with the cursor in its name, because the name is
+  // the only thing it still needs.
   const add = () => {
     const id = crypto.randomUUID()
     apply([
@@ -227,6 +238,8 @@ export function ReminderEditor() {
 
   const atLimit = drafts.length >= MAX_REMINDERS
 
+  // Why: one line per reminder and one open at a time, so the list stays short however many
+  // settings a reminder has.
   const row = (d: Draft) => {
     const open = openId === d.id
     const name = d.label.trim() || 'New reminder'

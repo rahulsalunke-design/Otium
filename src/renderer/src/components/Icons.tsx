@@ -1,3 +1,5 @@
+// Why: the few control icons are drawn here so they share one size and line weight. Icons for
+// reminders come from Lucide (see ReminderIcon.tsx).
 // Small inline icons, sized and coloured by the surrounding text.
 const base = {
   width: 16,

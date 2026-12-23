@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { TimerSnapshot } from '@shared/types'
 
+// Why: the panel, the break screen and the pet all need the same live times, so they share this
+// instead of each fetching their own.
 /**
  * Live timer data pushed from the engine (about once a second while the panel
  * is open). `null` until the first answer arrives.

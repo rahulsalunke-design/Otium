@@ -4,6 +4,9 @@ import { IPC } from '@shared/types'
 import type { TimerEngine } from './timers'
 import { getReminders } from './store'
 
+// Why: a sound or a notification is easy to ignore, and some people asked for the whole screen
+// to tell them to stop (from usability testing). It's off by default and set per reminder,
+// because a takeover is a strong nudge.
 /**
  * Full-screen break: while a reminder's break (cooldown) runs, a soft grey
  * layer covers every display with the reminder, the time left and two
@@ -14,6 +17,8 @@ import { getReminders } from './store'
 let windows: BrowserWindow[] = []
 let breakId: string | null = null
 
+// Why: one see-through window per display. Covering only one screen would leave the work
+// visible on the other.
 function openWindow(bounds: Rectangle, id: string, takeFocus: boolean): BrowserWindow {
   const win = new BrowserWindow({
     ...bounds,
@@ -67,6 +72,8 @@ function openWindow(bounds: Rectangle, id: string, takeFocus: boolean): BrowserW
   return win
 }
 
+// Why: if another break is already on screen, replace it. Two layers on top of each other would
+// be confusing to close.
 export function showBreak(id: string): void {
   closeBreak()
   breakId = id
@@ -75,6 +82,7 @@ export function showBreak(id: string): void {
   windows = screen.getAllDisplays().map((d) => openWindow(d.bounds, id, d.id === active.id))
 }
 
+// Why: leaving must always be quick and clean, and put you back where you were working.
 export function closeBreak(): void {
   const open = windows.filter((w) => !w.isDestroyed())
   windows = []
@@ -84,6 +92,8 @@ export function closeBreak(): void {
   if (open.length && !BrowserWindow.getAllWindows().some((w) => w.isVisible())) app.hide()
 }
 
+// Why: it listens to the timers instead of being called by them, so the timer code doesn't need
+// to know this feature exists.
 export function setupBreakScreen(engine: TimerEngine): void {
   ipcMain.on(IPC.closeBreak, (e) => {
     if (windows.some((w) => !w.isDestroyed() && w.webContents === e.sender)) closeBreak()

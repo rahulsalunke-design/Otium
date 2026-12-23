@@ -5,9 +5,15 @@ import { getAppearance, getReminders, saveAppearance, saveReminders } from './st
 import { setGlass } from './tray'
 import { playSound } from './sounds'
 
+// Why: the panel can only ask for these four things. Anything else is ignored.
 const ACTIONS: TimerAction[] = ['start', 'pause', 'reset', 'snooze']
+// Why: a long list of reminders should scroll inside the panel, not run off the bottom of a
+// small screen.
 const MAX_PANEL_HEIGHT = 640
 
+// Why: the panel is a web page, so it isn't allowed to touch the timers or saved settings
+// itself. It asks here, and bad values are dropped before they can break a countdown or the
+// settings file.
 /** Answers requests from the panel. Everything arriving here is checked first. */
 export function registerIpc(engine: TimerEngine, panel: BrowserWindow): void {
   ipcMain.handle(IPC.getTimers, () => engine.snapshot())
@@ -27,6 +33,8 @@ export function registerIpc(engine: TimerEngine, panel: BrowserWindow): void {
 
   ipcMain.handle(IPC.getReminders, () => getReminders())
 
+  // Why: editing has no Done button, so every change is saved and handed to the running clocks
+  // in one step. The cleaned list goes back to the panel so both sides agree.
   ipcMain.handle(IPC.setReminders, (_e, input: unknown) => {
     const reminders = saveReminders(input)
     engine.setReminders(reminders)
@@ -41,10 +49,13 @@ export function registerIpc(engine: TimerEngine, panel: BrowserWindow): void {
     return appearance
   })
 
+  // Why: you hear a sound as you pick it, before you live with it all day.
   ipcMain.on(IPC.previewSound, (_e, sound: unknown) => {
     if (SOUND_IDS.includes(sound as SoundId)) playSound(sound as SoundId)
   })
 
+  // Why: the panel is only as tall as what it shows, so it stays small with a few reminders and
+  // grows as you add more.
   ipcMain.on(IPC.resizePanel, (_e, height: unknown, animate: unknown) => {
     const h = Math.round(Number(height))
     if (!Number.isFinite(h) || h < 100) return
@@ -65,6 +76,8 @@ export function registerIpc(engine: TimerEngine, panel: BrowserWindow): void {
   engine.on('focus', (state) => {
     if (!panel.webContents.isDestroyed()) panel.webContents.send(IPC.focusUpdate, state)
   })
+  // Why: countdowns aren't sent while the panel is closed, so catch it up the moment it opens
+  // instead of showing old times for a second.
   panel.on('show', () => {
     panel.webContents.send(IPC.timersUpdate, engine.snapshot())
     panel.webContents.send(IPC.focusUpdate, engine.focusState())

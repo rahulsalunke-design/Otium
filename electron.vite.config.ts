@@ -2,6 +2,8 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 
+// Why: one short name (@shared) for the types that every part of the app uses, so the engine
+// and the panel can never drift apart on what a reminder looks like.
 const shared = { '@shared': resolve('src/shared') }
 
 export default defineConfig({

@@ -21,6 +21,8 @@ import {
   type SoundId
 } from '@shared/types'
 
+// Why: everything stays in one small file on this Mac. There's no account and nothing is sent
+// anywhere.
 interface Settings {
   reminders: Reminder[]
   appearance: Appearance
@@ -35,8 +37,12 @@ const store = new Store<Settings>({
   defaults: { reminders: BUILT_IN_REMINDERS, appearance: DEFAULT_APPEARANCE, openAtLogin: true }
 })
 
+// Why: ids are also used in window addresses (#break=…, #pet=…), so only plain letters, numbers
+// and dashes are allowed.
 const ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/
 
+// Why: an interval of 0 would make a reminder go off every second, so out-of-range numbers are
+// pulled back to the nearest allowed one.
 function cleanMinutes(value: unknown, fallback: number): number {
   const n = Math.round(Number(value))
   return Number.isFinite(n) ? Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, n)) : fallback
@@ -58,6 +64,9 @@ function cleanIcon(value: unknown, fallback: IconId): IconId {
   return ICON_IDS.includes(value as IconId) ? (value as IconId) : fallback
 }
 
+// Why: the saved file can be old, edited by hand or damaged. Repairing it here means Otium
+// always opens with working reminders, and each new feature gets a sensible default for people
+// updating from an older version.
 /**
  * Turns whatever was sent or saved into a safe list: every built-in reminder
  * present exactly once (with its own name), custom ones with a valid id and
@@ -110,6 +119,8 @@ export function cleanReminders(input: unknown): Reminder[] {
   return [...builtIns, ...custom].slice(0, MAX_REMINDERS)
 }
 
+// Why: the first version stored settings differently. Updating shouldn't make anyone set their
+// intervals again.
 /** Carries intervals saved by v1 (`durations`) over to the reminders list. */
 function migrate(): void {
   const old = store.get('durations')
@@ -132,6 +143,8 @@ export function saveReminders(input: unknown): Reminder[] {
   return reminders
 }
 
+// Why: a theme or pet that no longer exists should fall back to the default, not leave the
+// panel unstyled.
 /** Keeps the appearance settings to known values. */
 export function cleanAppearance(input: unknown): Appearance {
   const a = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
@@ -152,6 +165,7 @@ export function saveAppearance(input: unknown): Appearance {
   return appearance
 }
 
+// Why: anything except a clear "off" counts as on, because on is the default.
 export function getOpenAtLogin(): boolean {
   return store.get('openAtLogin') !== false
 }

@@ -15,6 +15,8 @@ interface Props {
   onAction: (id: string, action: TimerAction) => void
 }
 
+// Why: reading names and exact seconds takes effort. Most of the time you only want to know
+// "how long until the next one?", and a ring answers that without reading.
 /**
  * Glance view: a compact grid where each reminder is a ring around its icon.
  * The ring empties like a clock as the time runs down; the exact seconds live
@@ -30,6 +32,8 @@ export function GlanceView({ timers, onAction }: Props) {
   )
 }
 
+// Why: the pause/play button stays hidden until you hover or tab to a tile, so at rest the grid
+// is only icons and rings.
 function GlanceTile({
   timer: t,
   index,
@@ -50,6 +54,8 @@ function GlanceTile({
         : cooldown
           ? `Break · ${formatMinutes(t.remainingMs)}`
           : formatMinutes(t.remainingMs)
+  // Why: Snooze is only offered here right after a reminder goes off, to keep the tiles quiet
+  // the rest of the time.
   // During the break, show the break time rather than Snooze.
   const fired = recentlyFired(t) && running
 

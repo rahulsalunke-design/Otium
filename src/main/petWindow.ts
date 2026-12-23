@@ -4,6 +4,9 @@ import { IPC } from '@shared/types'
 import type { TimerEngine } from './timers'
 import { getAppearance, getReminders } from './store'
 
+// Why: a full-screen break is strong. This is the friendlier nudge: it gets your attention
+// without covering your work. There's one pet for all reminders, because reminders you make
+// yourself have no natural animal.
 /**
  * The break pet: a small see-through window in the bottom-right corner of the
  * screen you're on, with the pet and a speech bubble. It never takes the
@@ -15,12 +18,16 @@ const HEIGHT = 170
 const MARGIN = 14
 /** How long the pet stays for a reminder without a cooldown. */
 const STAY_MS = 30_000
+// Why: long enough to see the pet move when you pick it in Appearance, short enough not to need
+// dismissing.
 const PREVIEW_MS = 6_000
 
 let win: BrowserWindow | null = null
 let petFor: string | null = null
 let leaveTimer: NodeJS.Timeout | undefined
 
+// Why: every way of leaving (a click, the break ending, time running out) comes through here,
+// so no timer or window is left behind.
 export function closePet(): void {
   clearTimeout(leaveTimer)
   leaveTimer = undefined
@@ -77,6 +84,8 @@ export function showPet(id: string, stayMs: number | null): void {
   if (stayMs !== null) leaveTimer = setTimeout(closePet, stayMs)
 }
 
+// Why: like the full-screen break, it listens to the timers, so it can be changed or removed
+// without touching them.
 export function setupPet(engine: TimerEngine): void {
   ipcMain.on(IPC.closePet, () => closePet())
   ipcMain.on(IPC.previewPet, () => {

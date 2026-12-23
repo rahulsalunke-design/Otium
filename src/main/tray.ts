@@ -6,10 +6,14 @@ import trayIcon2x from '../../resources/trayTemplate@2x.png?asset'
 import { getOpenAtLogin } from './store'
 import { setOpenAtLogin } from './login'
 
+// Why: narrow enough to feel like a menu, wide enough for a name, a countdown and two buttons
+// on one row.
 const PANEL_WIDTH = 320
 const INITIAL_HEIGHT = 460
 const GAP = 6
 
+// Why: Otium should be one click away but never in the way, so it lives in the menu bar with no
+// Dock icon and no normal window.
 /** The menu bar icon and the little panel that drops down from it. */
 export function createTray(): { tray: Tray; panel: BrowserWindow; showPanel: () => void } {
   const panel = new BrowserWindow({
@@ -36,6 +40,8 @@ export function createTray(): { tray: Tray; panel: BrowserWindow; showPanel: () 
     // Keep the Glass blur looking active even when the panel isn't focused.
     visualEffectState: 'active'
   })
+  // Why: the panel should open wherever you are, including on another Space or over a
+  // full-screen app.
   panel.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
 
   // Links open in the browser, never inside the panel.
@@ -68,6 +74,8 @@ export function createTray(): { tray: Tray; panel: BrowserWindow; showPanel: () 
     }
   })
 
+  // Why: open right under the icon, like a macOS menu, and nudge it back if the icon is close
+  // to the edge of the screen.
   const showPanel = () => {
     const trayBounds = tray.getBounds()
     const { width, height } = panel.getBounds()
@@ -108,12 +116,16 @@ export function createTray(): { tray: Tray; panel: BrowserWindow; showPanel: () 
       { label: 'Quit Otium', accelerator: 'Command+Q', click: () => app.quit() }
     ])
 
+  // Why: a normal click is for the thing you do all day (see your timers). Rare app settings
+  // sit behind a right-click.
   tray.on('click', togglePanel)
   tray.on('right-click', () => tray.popUpContextMenu(buildMenu()))
 
   return { tray, panel, showPanel }
 }
 
+// Why: macOS's own blur looks right on every wallpaper. A blur drawn by the page can't see what
+// is behind the window.
 /**
  * Glass: macOS's own frosted blur behind the panel (like Control Center).
  * The page then draws its colours semi-transparently on top.

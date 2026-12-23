@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react'
 import type { PetId } from '@shared/types'
 
+// Why: drawn in code instead of as image files, so each part can move by itself and the pet
+// looks sharp both small (the picker) and large (the corner).
 /**
  * Otium's break pets, drawn as simple shapes so they stay crisp at any size.
  * Soft colours, dot eyes with a highlight and blushing cheeks, so they read
@@ -15,6 +17,7 @@ import type { PetId } from '@shared/types'
 const INK = '#2b2b2b'
 const BLUSH = '#f6c2c4'
 
+// Why: shared eyes, cheeks and smile make eight different pets look like one family.
 function Eyes({ y, x1, x2, r = 3 }: { y: number; x1: number; x2: number; r?: number }) {
   return (
     <g className="pet-eyes">
@@ -183,6 +186,8 @@ const ART: Record<Exclude<PetId, 'none'>, ReactElement> = {
   )
 }
 
+// Why: movement is optional, so the Appearance grid isn't eight pets wriggling at once; only
+// the chosen one moves.
 export function PetArt({ pet, size = 64, animated = false }: { pet: PetId; size?: number; animated?: boolean }) {
   if (pet === 'none') return null
   return (

@@ -6,6 +6,8 @@ interface NotifierOptions {
   onClick: () => void
 }
 
+// Why: the built-in reminders can suggest something useful ("Look at something 20 feet away").
+// For your own reminders Otium only knows the name, so it doesn't invent advice.
 /** Built-in reminders have their own wording; custom ones use their name. */
 function copyFor(timer: TimerSnapshot): { title: string; body: string } {
   const builtIn = timer.builtIn ? BUILT_IN_COPY[timer.id] : undefined
@@ -19,6 +21,8 @@ function copyFor(timer: TimerSnapshot): { title: string; body: string } {
   return copy
 }
 
+// Why: the nudge has to reach you while the panel is closed and you're working in another app.
+// Snooze is on the notification itself, so "not right now" doesn't mean opening Otium.
 /** Shows the macOS notification when a reminder goes off. */
 export function createNotifier({ onSnooze, onClick }: NotifierOptions) {
   // Hold a reference to each notification, otherwise it can be cleaned up from
@@ -29,6 +33,8 @@ export function createNotifier({ onSnooze, onClick }: NotifierOptions) {
     if (!Notification.isSupported()) return
 
     const { id } = timer
+    // Why: replace the older notification for this reminder, so they don't pile up while you're
+    // away from the desk.
     live.get(id)?.close()
     const n = new Notification({
       ...copyFor(timer),
@@ -46,6 +52,7 @@ export function createNotifier({ onSnooze, onClick }: NotifierOptions) {
   }
 }
 
+// Why: without this, reminders would start appearing again with no explanation.
 /** Tells you focus ran out and the timers are back (they start fresh). */
 export function notifyFocusEnded(onClick: () => void): void {
   if (!Notification.isSupported()) return

@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC, type FocusState, type OtiumApi, type TimerSnapshot } from '@shared/types'
 
+// Why: the panel gets this short list of named requests and nothing else. Even if something
+// went wrong in the page, it couldn't reach your files or the rest of the Mac.
 // The only doorway between the panel and the engine.
 const api: OtiumApi = {
   getTimers: () => ipcRenderer.invoke(IPC.getTimers),

@@ -1,9 +1,14 @@
+// Why: one source of truth. The engine and the panel run as separate programs, and this file is
+// the agreement between them: change something here and TypeScript points at every place that
+// has to follow.
 // Shapes and names shared by the main process (engine) and the panel (UI).
 
 /** cooldown: the reminder just went off and its break is running; the next countdown starts after it. */
 export type TimerStatus = 'running' | 'paused' | 'stopped' | 'cooldown'
 export type TimerAction = 'start' | 'pause' | 'reset' | 'snooze'
 
+// Why: a few distinct sounds, so you can recognise a reminder by ear. None is there for quiet
+// offices.
 /** Otium's own sounds (made by scripts/make-sounds.py), plus silence. */
 export const SOUNDS = [
   { id: 'chime', label: 'Chime' },
@@ -17,6 +22,7 @@ export const SOUND_IDS: readonly SoundId[] = SOUNDS.map((s) => s.id)
 /** Sound for reminders the user adds. */
 export const DEFAULT_SOUND: SoundId = 'chime'
 
+// Why: an icon is recognised faster than a word, which is what makes the Glance view work.
 /** Icons a reminder can show (drawn by the panel with Lucide icons). */
 export const ICONS = [
   { id: 'stand', label: 'Standing' },
@@ -46,9 +52,13 @@ export const ICON_IDS: readonly IconId[] = ICONS.map((i) => i.id)
 /** Icon for reminders the user adds. */
 export const DEFAULT_ICON: IconId = 'bell'
 
+// Why: sometimes you want exact times and buttons, but mostly just "how long until the next
+// one?". Each view does one of those well.
 /** How the panel shows reminders: full cards, or a compact grid of rings. */
 export type PanelView = 'list' | 'glance'
 
+// Why: Otium sits on your screen all day, so it should feel like yours and suit the time of
+// day.
 /** Colour themes. Each has a light and a dark version (it follows the Mac). */
 export const THEMES = [
   { id: 'sage', label: 'Sage', swatch: { light: '#f7f7f5', dark: '#1c1c1e', accent: '#4f7f6f' } },
@@ -63,6 +73,8 @@ export type ThemeId = (typeof THEMES)[number]['id']
 export type ThemeChoice = ThemeId | 'follow-day'
 export const THEME_CHOICES: readonly ThemeChoice[] = [...THEMES.map((t) => t.id), 'follow-day']
 
+// Why: a reminder with a face is a gentler nudge than a notification. The default is none, so
+// it's never a surprise.
 /** Break pets: a small friend that pops up in the corner when a reminder goes off. */
 export const PETS = [
   { id: 'none', label: 'None' },
@@ -87,6 +99,8 @@ export interface Appearance {
 }
 export const DEFAULT_APPEARANCE: Appearance = { theme: 'sage', glass: false, pet: 'none' }
 
+// Why: the app icon is a setting sun, and this carries the idea into the panel: rose in the
+// morning, neutral at midday, warm in the evening.
 /** Which theme "Follow the day" uses at a given time. */
 export function themeForTime(date: Date): ThemeId {
   const h = date.getHours()
@@ -95,6 +109,8 @@ export function themeForTime(date: Date): ThemeId {
   return 'dusk'
 }
 
+// Why: everything about a reminder is set per reminder, because an eye break and a lunch break
+// need different sounds, breaks and rhythms.
 /** One reminder: a built-in one (stand, water, eyes) or one the user added. */
 export interface Reminder {
   id: string
@@ -115,6 +131,8 @@ export interface Reminder {
   fullScreen: boolean
 }
 
+// Why: useful from the first minute with nothing to set up: standing, water, and eyes every 20
+// minutes (the 20-20-20 rule). Stand up has a 3 minute break because you leave the desk for it.
 export const BUILT_IN_REMINDERS: Reminder[] = [
   { id: 'stand', label: 'Stand up', minutes: 45, enabled: true, builtIn: true, sound: 'rise', icon: 'stand', autoStart: true, cooldown: 3, fullScreen: false },
   { id: 'water', label: 'Water', minutes: 60, enabled: true, builtIn: true, sound: 'droplet', icon: 'water', autoStart: true, cooldown: 0, fullScreen: false },
@@ -128,6 +146,8 @@ export const BUILT_IN_COPY: Record<string, { title: string; body: string }> = {
   eyes: { title: 'Rest your eyes', body: 'Look at something 20 feet away for 20 seconds.' }
 }
 
+// Why: limits that keep the panel usable: at most 10 reminders so the list stays easy to scan,
+// and names short enough for one row.
 export const MIN_MINUTES = 1
 export const MAX_MINUTES = 240
 export const MAX_REMINDERS = 10
@@ -139,6 +159,8 @@ export const MAX_COOLDOWN = 10
 /** How long after a reminder the panel keeps offering "Snooze". */
 export const SNOOZE_OFFER_MS = 10 * 60 * 1000
 
+// Why: a picture of one clock at one moment. The panel draws from this and never does its own
+// counting, so the two can't disagree.
 export interface TimerSnapshot {
   id: string
   label: string
@@ -160,6 +182,8 @@ export interface TimerSnapshot {
   lastFiredAt: number | null
 }
 
+// Why: reminders don't know you're in a meeting. This is one way to say "not now" to all of
+// them.
 /**
  * Focus mode: pauses every timer at once (for a meeting, a presentation, deep
  * work). When it ends, the timers that were counting start again fresh from
@@ -169,6 +193,8 @@ export interface FocusState {
   active: boolean
   endsAt: number | null
 }
+// Why: a short list, so choosing takes a second. "Until tomorrow" isn't here because its length
+// depends on the time of day (see untilTomorrow in lib/time.ts).
 export const FOCUS_CHOICES = [
   { minutes: 30, label: '30 minutes' },
   { minutes: 60, label: '1 hour' },
@@ -177,6 +203,8 @@ export const FOCUS_CHOICES = [
 /** Long enough for "until tomorrow morning", which can be up to about 29 hours away. */
 export const MAX_FOCUS_MINUTES = 36 * 60
 
+// Why: both sides use these names, so a typing mistake shows up as an error instead of a button
+// that silently does nothing.
 /** Message names between the panel and the engine. */
 export const IPC = {
   getTimers: 'timers:get',

@@ -1,3 +1,5 @@
+/* Why: colours are named by their job (surface, border, accent), so a theme only has to
+   change these values and every screen follows. */
 /* Calm palette: neutral greys plus one sage accent. Follows the Mac's light/dark setting. */
 :root {
   --bg: #f7f7f5;
@@ -79,6 +81,8 @@ button {
   padding: 0;
 }
 
+/* Why: from the accessibility pass. Without a clear ring, keyboard users can't tell where
+   they are. */
 /* Keyboard focus: a solid ring in the theme's accent colour (at least 3:1
    against the panel in every theme), drawn just outside the control. */
 button:focus-visible,
@@ -445,6 +449,8 @@ select:focus-visible {
   transform: translateX(26px);
 }
 
+/* Why: a small movement shows that it's the same reminders in a new layout, not a different
+   screen. */
 /* Switching List ↔ Glance: the new view fades in, and its rows or tiles
    settle into place one after another (a short stagger), while the window
    glides to its new height. */
@@ -495,6 +501,7 @@ select:focus-visible {
   }
 }
 
+/* Why: the direction tells you whether you went deeper or came back. */
 /* Changing screen (timers ↔ Edit reminders / Appearance): the new screen
    drifts a few pixels in, from the right going forward and from the left going
    back, while fading up; the header's buttons and title fade across. Like a
@@ -583,6 +590,7 @@ select:focus-visible {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
+/* Why: for a quick look: icons and rings first, words second. */
 /* Glance view: a grid of rings */
 .glance-grid {
   display: grid;
@@ -868,6 +876,8 @@ select:focus-visible {
   gap: 10px;
 }
 
+/* Why: it looks like the main list on purpose, so editing feels like the same place and not
+   a separate form. */
 /* Edit reminders: one compact line per reminder; click to open its details. */
 .editor {
   display: flex;
@@ -1094,6 +1104,7 @@ select:focus-visible {
   color: var(--muted);
 }
 
+/* Why: less on show means less to read. The details wait until you point at a row. */
 /* List view: compact rows. Top line: ring gauge, name, countdown, Reset and
    pause/play. A second line (how often it repeats, plus Snooze) opens on hover
    or keyboard focus, and stays open after a reminder goes off. */
@@ -1456,6 +1467,8 @@ select:focus-visible {
   color: var(--subtle);
 }
 
+/* Why: a break looked just like a countdown at first, so people couldn't tell they were
+   resting. Softer colour, dots and slow breathing make rest look like rest. */
 /* Cooldown: the reminder went off and its break is running. The ring empties
    over the break in a softer tone, so it reads as "resting", not "counting". */
 /* On a break (cooldown): the row or card takes a soft green wash and an
@@ -1552,6 +1565,8 @@ select:focus-visible {
   white-space: nowrap;
 }
 
+/* Why: grey and see-through instead of solid black, so it feels like dimming the lights, not
+   like the Mac has locked. */
 /* Full-screen break: a soft grey layer over the whole screen (see
    main/breakScreen.ts). The window itself is see-through. */
 html[data-break],
@@ -1671,6 +1686,8 @@ html[data-break] #root {
   }
 }
 
+/* Why: the bubble uses the theme's colours, so the pet looks like part of Otium and not like
+   an advert. */
 /* Break pet: the little corner window (see main/petWindow.ts). */
 html[data-pet],
 html[data-pet] body {
@@ -2072,6 +2089,8 @@ html[data-pet] body {
   }
 }
 
+/* Why: it has to be easy to reach before a meeting, and clearly "on" afterwards, so you know
+   why no reminders are coming. */
 /* Focus mode: the pill in the header, its menu, and the strip while it's on. */
 .focus-wrap {
   position: relative;
@@ -2185,6 +2204,7 @@ button.focus-pill[aria-expanded='true'] {
   }
 }
 
+/* Why: it keeps the rarely used items out of sight, so the header stays quiet. */
 /* The "…" menu in the header: Edit reminders, Appearance, Quit. */
 .more-wrap {
   position: relative;

@@ -7,6 +7,8 @@ interface Props {
   onAppearance: () => void
 }
 
+// Why: the header had grown crowded with things of very different importance. Sorting by how
+// often they're used keeps rare things one calm click away instead of on show all day.
 /**
  * The "…" button in the header. It holds the things you use less often:
  * Edit reminders, Appearance and Quit. The button is forwarded so focus can
@@ -17,6 +19,8 @@ export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({
   const wrapRef = useRef<HTMLDivElement>(null)
   const localButton = useRef<HTMLButtonElement | null>(null)
 
+  // Why: this menu needs the button (to return focus on Esc) and so does the panel (to return
+  // focus from another screen), so it's shared with both.
   const setButton = (el: HTMLButtonElement | null) => {
     localButton.current = el
     if (typeof ref === 'function') ref(el)
@@ -43,6 +47,8 @@ export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({
     action()
   }
 
+  // Why: the menu is custom-drawn, so the keys people expect from a menu (arrows, Esc, Tab)
+  // have to be added by hand.
   const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')]
     const i = items.indexOf(document.activeElement as HTMLElement)

@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
 import { SNOOZE_MINUTES, type FocusState, type IconId, type Reminder, type SoundId, type TimerSnapshot, type TimerStatus } from '@shared/types'
 
 const MINUTE = 60_000
+// Why: the countdowns show seconds, so check once a second.
 const TICK_MS = 1000
 
 interface TimerState {
@@ -32,6 +33,8 @@ interface TimerEvents {
   focus: [state: FocusState, endedByTimer: boolean]
 }
 
+// Why: each reminder has its own rhythm (eyes every 20 min, standing every 45), so there's one
+// independent clock per reminder instead of a single shared timer.
 /**
  * The reminder clocks, one per switched-on reminder. Lives in the main process
  * so it keeps running while the panel is closed.
@@ -48,6 +51,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
   /** Focus mode: every timer that was counting is held (paused) until it ends. */
   private focus: { endsAt: number | null; held: Set<string> } | null = null
 
+  // Why: the time source can be swapped, so hours of countdowns can be tested without waiting
+  // for them.
   constructor(private now: () => number = Date.now) {
     super()
   }
@@ -70,6 +75,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     return [...this.timers.values()].map((t) => this.snap(t))
   }
 
+  // Why: editing one reminder shouldn't reset the others. Existing clocks are kept and updated;
+  // only a changed interval restarts, because its old countdown no longer means anything.
   /**
    * Brings the clocks in line with the reminders list: switched-on reminders
    * get a clock (new ones start straight away, except at launch for reminders
@@ -140,12 +147,15 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     this.changed()
   }
 
+  // Why: for when you already took the break on your own and want the full time again.
   /** Back to the full length. Keeps counting if it was running; otherwise waits. */
   reset(id: string): void {
     this.restart(this.get(id))
     this.changed()
   }
 
+  // Why: you're often mid-sentence when a reminder goes off. A short delay is better than
+  // ignoring it until the next round.
   /** "Remind me again in 5 minutes", then the normal rhythm resumes. */
   snooze(id: string): void {
     const t = this.get(id)
@@ -181,6 +191,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     return { active: this.focus !== null, endsAt: this.focus?.endsAt ?? null }
   }
 
+  // Why: pausing reminders one by one before a meeting is too much effort in the moment. You
+  // choose the length up front, so you can't forget to turn them back on.
   /** Pauses everything that is counting, for `minutes` (null = until `endFocus`). Calling it again changes the length. */
   startFocus(minutes: number | null): void {
     const endsAt = minutes === null ? null : this.now() + minutes * MINUTE
@@ -205,6 +217,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     this.changed()
   }
 
+  // Why: focus promises that nothing goes off, so breaks are held too, and so is any reminder
+  // you add while it's on.
   /** During focus, pauses anything counting and remembers it. Paused timers show their full length, since that is where they restart. */
   private holdRunning(): void {
     if (!this.focus) return
@@ -224,6 +238,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     t.status = 'running'
   }
 
+  // Why: going off, ending a break and ending focus all start a new round. One shared step
+  // keeps them behaving the same.
   /** The full countdown, starting at `now` (after a reminder, or when a break ends). */
   private beginCycle(t: TimerState, now: number): void {
     t.cycleMs = t.durationMs
@@ -248,6 +264,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     }
   }
 
+  // Why: this is the heartbeat. It compares the clock with each end time instead of counting
+  // down, so a slow second or a sleeping Mac can't make a reminder drift.
   private tick(): void {
     const now = this.now()
     if (this.focus?.endsAt != null && now >= this.focus.endsAt) this.endFocus(true)
@@ -261,6 +279,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
       if (t.status !== 'running') continue
       const wasSnooze = t.snoozed
       t.lastFiredAt = now
+      // Why: in usability testing, people came back from a break to find the next countdown
+      // already running. The cooldown makes the reminder wait for you.
       if (t.cooldownMs > 0) {
         // Give the person time to take the break before the next countdown starts.
         t.status = 'cooldown'
@@ -277,6 +297,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     this.changed()
   }
 
+  // Why: the rest of the app gets a copy with the time left already worked out, so it can't
+  // change the real clock by accident.
   private snap(t: TimerState): TimerSnapshot {
     const counting = t.status === 'running' || t.status === 'cooldown'
     const remainingMs = counting && t.endsAt !== null ? Math.max(0, t.endsAt - this.now()) : t.remainingMs

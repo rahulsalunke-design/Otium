@@ -1,3 +1,6 @@
+// Why: the icon is drawn once as a vector and every size is made from it, so the app icon and
+// the menu bar icons can't fall out of step. It uses Electron because that's already here, so
+// there's no extra image tool to install.
 // Exports Otium's icons from the SVG sources in design/app-icon/.
 // Run from the project root:  npm run icons
 //

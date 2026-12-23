@@ -9,6 +9,7 @@ const SIZE = 30
 const STROKE = 3
 const RADIUS = (SIZE - STROKE) / 2
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+// Why: if the panel is open when a reminder goes off, a short glow shows which one it was.
 /** How long a row glows after its reminder goes off. */
 const GLOW_MS = 2500
 
@@ -17,6 +18,9 @@ interface Props {
   onAction: (id: string, action: TimerAction) => void
 }
 
+// Why: the first version used tall cards, and four reminders filled most of the screen. One row
+// each is about 55% shorter, with the details kept for when you reach for them. Reset stays
+// visible because it was hard to find when it was hidden.
 /**
  * List view: one compact row per reminder. A ring gauge with the reminder's
  * icon, its name, the countdown and pause/play. Hovering (or tabbing into) a
@@ -35,6 +39,8 @@ export function ListView({ timers, onAction }: Props) {
   )
 }
 
+// Why: the settings of a reminder in one plain line, so you can check them without opening Edit
+// reminders.
 function detailLine(t: TimerSnapshot): string {
   const minutes = Math.round(t.durationMs / 60_000)
   if (t.status === 'cooldown') return `then every ${minutes} min`
