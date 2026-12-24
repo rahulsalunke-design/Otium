@@ -22,7 +22,7 @@ It comes with three built-in reminders:
 - **Water**: every 60 minutes
 - **Eye break (20-20-20)**: every 20 minutes. Look at something 20 feet away for 20 seconds.
 
-Click **✎ Edit reminders** in the panel's header to switch any of them off, change how often each one comes up, and **add your own** (for example "Stretch" every 30 minutes or "Take a walk" every 90), up to 10 reminders in total. Your own reminders can be renamed or deleted; the built-in ones can only be switched off. Each reminder is one compact line; click it to open its details (name, interval with − / +, cooldown, sound, icon, delete) right there. Every change applies straight away, like macOS System Settings; switching a reminder off or deleting one shows a short **Undo**. Each reminder also has a **Start when Otium opens** checkbox (ticked by default). Otium opens when you log in, so untick it for a reminder you only want sometimes: it waits in your list, showing ▶ with its full time, until you press start. Reminders you add or switch on while using Otium start straight away. Everything is saved between launches.
+Open the **…** menu in the panel's header and choose **Edit reminders** to switch any of them off, change how often each one comes up, and **add your own** (for example "Stretch" every 30 minutes or "Take a walk" every 90), up to 10 reminders in total. Your own reminders can be renamed or deleted; the built-in ones can only be switched off. Each reminder is one compact line; click it to open its details (name, interval with − / +, cooldown, sound, icon, delete) right there. Every change applies straight away, like macOS System Settings; switching a reminder off or deleting one shows a short **Undo**. Each reminder also has a **Start when Otium opens** checkbox (ticked by default). Otium opens when you log in, so untick it for a reminder you only want sometimes: it waits in your list, showing ▶ with its full time, until you press start. Reminders you add or switch on while using Otium start straight away. Everything is saved between launches.
 
 Each reminder has an **icon** too: the built-in ones start with a standing person, a glass of water and an eye, and you can pick any of 21 icons (walk, breathe, coffee, medicine and more) for any reminder in Edit reminders.
 
@@ -37,7 +37,7 @@ Switching views is animated: the highlight slides across, the new view's rows or
 
 Moving between the timers, Edit reminders and Appearance is animated too: the new screen drifts in a few pixels (from the right going in, from the left coming back) while the header fades across and the window glides to its new height.
 
-**Appearance** (the palette button in the header) changes the look straight away:
+**Appearance** (in the **…** menu) changes the look straight away:
 
 - **Theme**: Sage (default), Dusk, Dawn, Travertine, Tide or Graphite. Each has a light and a dark version and follows your Mac's appearance.
 - **Follow day**: Dawn until 11:00, Sage until 17:00, then Dusk.
@@ -45,19 +45,38 @@ Moving between the timers, Edit reminders and Appearance is animated too: the ne
 
 Each switched-on reminder has its own timer with start, pause and reset. When a timer runs out, you get a macOS notification and the timer starts again by itself.
 
-**Cooldown.** Each reminder can also have a **cooldown**: a short break after it goes off, before the next countdown starts, so the clock doesn't run while you're up and away. Set it in ✎ Edit reminders (Off, 1–5 or 10 minutes). Stand up has 3 minutes by default; the others start with it off. Before it goes off, the row says so ("every 25 min + 2 min break"). During the break the row or card takes a soft tint of your theme colour with an **On break** pill (**Break** in Glance view), and the ring turns into a circle of dots that slowly breathes in and out (still, if Reduce Motion is on), so resting looks different from counting down; the notification says when the next countdown starts; press ▶ to end the break early and start counting now.
+**Cooldown.** Each reminder can also have a **cooldown**: a short break after it goes off, before the next countdown starts, so the clock doesn't run while you're up and away. Set it in Edit reminders (Off, 1–5 or 10 minutes). Stand up has 3 minutes by default; the others start with it off. Before it goes off, the row says so ("every 25 min + 2 min break"). During the break the row or card takes a soft tint of your theme colour with an **On break** pill (**Break** in Glance view), and the ring turns into a circle of dots that slowly breathes in and out (still, if Reduce Motion is on), so resting looks different from counting down; the notification says when the next countdown starts; press ▶ to end the break early and start counting now.
 
-**Full-screen break.** Any reminder can have one: tick **Full-screen break** in ✎ Edit reminders (off by default). It lasts as long as the cooldown, so ticking it on a reminder with no cooldown sets a 1-minute one, and setting the cooldown back to Off unticks it. When it goes off, a soft grey layer fades in over every screen, full-screen apps included, with the reminder's name, the breathing ring and a large countdown of the break. Press **Esc** or **Close** to put it away (the break carries on in the menu bar), or **End break, start now** to get straight back to work. It closes by itself when the break ends. It follows your Mac's light or dark mode.
+**Full-screen break.** Any reminder can have one: tick **Full-screen break** in Edit reminders (off by default). It lasts as long as the cooldown, so ticking it on a reminder with no cooldown sets a 1-minute one, and setting the cooldown back to Off unticks it. When it goes off, a soft grey layer fades in over every screen, full-screen apps included, with the reminder's name, the breathing ring and a large countdown of the break. Press **Esc** or **Close** to put it away (the break carries on in the menu bar), or **End break, start now** to get straight back to work. It closes by itself when the break ends. It follows your Mac's light or dark mode.
 
 **Break pet.** In **Appearance**, pick a small friend: Mochi the cat, Biscuit the puppy, Clover the bunny, Hoot the owl, Pip the penguin, Pebble, Sprout or Puff (or None, the default). When a reminder goes off, your pet pops up in the bottom-right corner of the screen with a speech bubble, stays for the break with the time left (or 30 seconds if there's no cooldown), then leaves. Click it or × to send it away sooner; it never takes your keyboard. Each pet blinks and has its own little habit: an ear flick, wagging tail, twitchy nose, head tilt, waddle, squish, swaying leaves or a doze. Reminders with a full-screen break use that instead. One pet for every reminder, so your own reminders get one too.
 
-**Focus mode.** For a meeting, a presentation or deep work, click the **Focus** pill in the header and choose **30 minutes**, **1 hour** or **Until I end it**. Every timer pauses and nothing goes off; a strip under the header has an **End focus** button, and the pill shows the time left. When focus ends (on its own or from the button), each timer that was counting **starts again fresh from its full length**, since the old countdown means little after a meeting. If the time ran out by itself you get a quiet notification. Timers that were stopped stay stopped.
+**Focus mode.** For a meeting, a presentation or deep work, click the **Focus** pill in the header and choose **30 minutes**, **1 hour**, **Until tomorrow** (8:00 in the morning; the menu shows the time) or **Until I end it**. Every timer pauses and nothing goes off; a strip under the header has an **End focus** button, and the pill shows the time left. When focus ends (on its own or from the button), each timer that was counting **starts again fresh from its full length**, since the old countdown means little after a meeting. If the time ran out by itself you get a quiet notification. Timers that were stopped stay stopped.
 
 If now isn't a good moment, **Snooze 5 min** (in the notification, or on the timer card for 10 minutes after a reminder).
 
 **Keyboard and VoiceOver.** Everything in the panel works without a mouse: Tab moves between controls (with a clear ring showing where you are), the arrow keys move between options in the List/Glance switch, the themes and the icons, and focus follows you when you open a screen, go back or delete a reminder. Undo stays for 10 seconds (longer while you hover or focus it), is read out by VoiceOver, and **⌘Z** works too.
 
-Otium lives only in the menu bar: no dock icon. Click the icon to open the panel, and click anywhere else to close it. To quit, click the power button at the top right of the panel, or right-click the menu bar icon. Right-click the icon also has **Open at Login** (on by default), so Otium starts whenever you log in to your Mac.
+Otium lives only in the menu bar: no dock icon. Click the icon to open the panel, and click anywhere else to close it. To quit, choose **Quit Otium** in the **…** menu, or right-click the menu bar icon. Right-click the icon also has **Open at Login** (on by default), so Otium starts whenever you log in to your Mac.
+
+## Install
+
+For Macs with **Apple Silicon** (M1 or newer) running **macOS 13 or later**. The download doesn't run on Intel Macs.
+
+1. Download the `.zip` from the [latest release](https://github.com/rahulsalunke-design/Otium/releases/latest).
+2. Unzip it and drag **Otium** into your Applications folder.
+3. Open it. macOS will say it can't verify the app. Close that message.
+4. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, then confirm.
+
+You only do this once. The warning appears because Otium isn't signed with an Apple Developer ID yet. On a work Mac, your company's settings may block it altogether.
+
+If macOS says Otium is **"damaged"**, and you trust where you got it, run this in Terminal and open it again:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Otium.app
+```
+
+Otium doesn't update itself yet. To update, quit it, download the new release and replace the app in Applications. Your reminders are kept.
 
 ## Versions
 
@@ -81,7 +100,7 @@ Undo also stays for 10 seconds, waits while you hover or focus it, and works wit
 
 **How it was checked:** an accessibility review of all the panel's code, contrast calculated for every theme colour, and keyboard tests in the built app. It has not yet had a full pass with VoiceOver switched on or a formal third-party audit, so treat this as Otium's target and self-check, not a certification. macOS notifications and the menu bar icon are drawn by macOS itself. If something doesn't work for you, please [open an issue](https://github.com/rahulsalunke-design/Otium/issues).
 
-## Requirements
+## Requirements for building it yourself
 
 - macOS (Apple Silicon or Intel)
 - [Node.js](https://nodejs.org) 22.12 or newer (LTS recommended)
@@ -105,7 +124,7 @@ npm run build
 
 This creates `release/mac-arm64/Otium.app` (or `release/mac/Otium.app` on Intel Macs). Drag it into Applications to install it. Open at Login only works for the copy in Applications (the build folder is replaced on every build).
 
-The app is **unsigned** (not signed with an Apple Developer ID). It runs fine on the Mac that built it. If you send it to someone else, macOS will say it's from an unidentified developer; they can right-click it and choose **Open** the first time.
+The app is **not signed with an Apple Developer ID**. It runs fine on the Mac that built it. On another Mac, macOS blocks it at first; see [Install](#install).
 
 ## Other commands
 
