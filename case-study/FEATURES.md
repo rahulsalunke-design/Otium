@@ -239,6 +239,21 @@ The accessibility pass (28 Nov) came after the v1.0 tag, so it belongs to v2.0.
 
 ---
 
+# Version 2.3
+
+## 20. About Otium
+`v2.3` · 25 Dec 2026 · [`20-about`](screenshots/20-about)
+
+**The problem.** I wanted to send Otium to other people, but the app couldn't say what it was, which version they had or who made it.
+
+**What I considered.** Putting the version straight into the … menu, or giving it a small screen of its own.
+
+**The solution.** **About Otium** in the … menu opens a short screen: the name, one line about the app, the version, when it was released and who made it. It needs no internet.
+
+**Why it works.** The menu stays short, and when someone reports a problem I can ask them to read me the version.
+
+---
+
 # What's next
 
 See [Ideas for future versions](../README.md#ideas-for-future-versions) in the README: renaming the built-in reminders, manual restart, starting Focus by itself, pausing when you step away, and not interrupting calls.

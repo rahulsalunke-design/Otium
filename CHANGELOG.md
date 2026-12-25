@@ -2,7 +2,7 @@
 
 Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
-## Unreleased
+## v2.3 (25 December 2026)
 
 - **About Otium.** A new item in the **…** menu opens a short About screen: what Otium is, the version, when that version was released and who made it. It works with no internet.
 

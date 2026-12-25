@@ -82,7 +82,7 @@ Otium doesn't update itself yet. To update, quit it, download the new release an
 
 ## Versions
 
-The current version is **v2.2**. See the [design system](DESIGN-SYSTEM.md) for every colour, type style and component, the [changelog](CHANGELOG.md) for what each version added, the [feature story](case-study/FEATURES.md) for the problem and thinking behind every feature, or the [Releases](https://github.com/rahulsalunke-design/Otium/releases) page on GitHub.
+The current version is **v2.3**. See the [design system](DESIGN-SYSTEM.md) for every colour, type style and component, the [changelog](CHANGELOG.md) for what each version added, the [feature story](case-study/FEATURES.md) for the problem and thinking behind every feature, or the [Releases](https://github.com/rahulsalunke-design/Otium/releases) page on GitHub.
 
 ## Accessibility
 
