@@ -2,6 +2,10 @@
 
 Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
+## Unreleased
+
+- **About Otium.** A new item in the **…** menu opens a short About screen: what Otium is, the version, when that version was released and who made it. It works with no internet.
+
 ## v2.2 (19 December 2026)
 
 - **Focus: Until tomorrow.** A fourth Focus choice pauses every timer until 8:00 the next morning (the next 8:00 that is at least 3 hours away), and the menu shows the end time. While focus has more than an hour left, the pill reads like "7h 51m" instead of "471:00".

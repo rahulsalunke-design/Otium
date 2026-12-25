@@ -171,7 +171,7 @@ select:focus-visible {
 .content {
   padding-bottom: 12px;
   /* Tall enough for the Focus and … menus to open without being cut off when only one or two reminders are on. */
-  min-height: 112px;
+  min-height: 144px;
 }
 
 /* Buttons */
@@ -2262,4 +2262,42 @@ button.focus-pill[aria-expanded='true'] {
   .more-menu {
     animation: none;
   }
+}
+
+/* Why: About is something you read once, so it is centred and quiet, with the facts lined up
+   in two columns for a quick look. */
+.about {
+  padding: 16px 16px 20px;
+  text-align: center;
+}
+
+.about-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.about-what {
+  margin: 4px 0 16px;
+  color: var(--muted);
+}
+
+.about-facts {
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+
+.about-facts div {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 10px;
+}
+
+.about-facts dt {
+  color: var(--muted);
+}
+
+.about-facts dd {
+  margin: 0;
+  user-select: text;
 }

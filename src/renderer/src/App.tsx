@@ -8,12 +8,13 @@ import { ReminderEditor } from './components/ReminderEditor'
 import { AppearanceSection } from './components/AppearanceSection'
 import { FocusControl } from './components/FocusControl'
 import { MoreMenu } from './components/MoreMenu'
+import { AboutSection } from './components/AboutSection'
 import { useFocus } from './hooks/useFocus'
 import { BackIcon, PowerIcon } from './components/Icons'
 import { radioKeyDown } from './lib/radioKeys'
 
-/** timers: the main panel · edit: Edit reminders · appearance: the look. */
-type View = 'timers' | 'edit' | 'appearance'
+/** timers: the main panel · edit: Edit reminders · appearance: the look · about: version and maker. */
+type View = 'timers' | 'edit' | 'appearance' | 'about'
 
 // Why: you choose List or Glance once and expect it to stay that way next time.
 const VIEW_KEY = 'otium.panelView'
@@ -67,7 +68,7 @@ export function App() {
   const [switches, setSwitches] = useState(0)
   /**
    * How the last screen change went, for its slide: forward (into Edit
-   * reminders or Appearance) or back to the timers. null until the first change,
+   * reminders, Appearance or About) or back to the timers. null until the first change,
    * so nothing animates when the panel first appears.
    */
   const [screenMove, setScreenMove] = useState<'forward' | 'back' | null>(null)
@@ -203,8 +204,8 @@ export function App() {
     </button>
   )
 
-  // Edit reminders and Appearance share a simple header: Back, title, Quit.
-  // Both save as you go, so there's nothing to confirm on the way out.
+  // Edit reminders, Appearance and About share a simple header: Back, title, Quit.
+  // Nothing needs confirming on the way out.
   const backHeader = (title: string) => (
     <>
       <button
@@ -223,12 +224,14 @@ export function App() {
   )
 
   // Why: the header used to hold everything and got crowded. The main screen now keeps only
-  // what's used often; the other two screens just need a way back.
+  // what's used often; the other screens just need a way back.
   let header
   if (view === 'edit') {
     header = backHeader('Edit reminders')
   } else if (view === 'appearance') {
     header = backHeader('Appearance')
+  } else if (view === 'about') {
+    header = backHeader('About')
   } else {
     header = (
       <>
@@ -236,7 +239,12 @@ export function App() {
         <div className="header-actions">
           <FocusControl focus={focus} />
           {viewToggle}
-          <MoreMenu ref={moreRef} onEdit={() => goTo('edit')} onAppearance={() => goTo('appearance')} />
+          <MoreMenu
+            ref={moreRef}
+            onEdit={() => goTo('edit')}
+            onAppearance={() => goTo('appearance')}
+            onAbout={() => goTo('about')}
+          />
         </div>
       </>
     )
@@ -262,6 +270,8 @@ export function App() {
             )}
             {view === 'edit' ? (
               <ReminderEditor />
+            ) : view === 'about' ? (
+              <AboutSection />
             ) : view === 'appearance' ? (
               <div className="appearance-card">
                 <AppearanceSection value={appearance} onChange={changeAppearance} />

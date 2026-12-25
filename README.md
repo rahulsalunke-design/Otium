@@ -37,6 +37,8 @@ Switching views is animated: the highlight slides across, the new view's rows or
 
 Moving between the timers, Edit reminders and Appearance is animated too: the new screen drifts in a few pixels (from the right going in, from the left coming back) while the header fades across and the window glides to its new height.
 
+**About Otium** (in the **…** menu) shows the version, when it was released and who made it.
+
 **Appearance** (in the **…** menu) changes the look straight away:
 
 - **Theme**: Sage (default), Dusk, Dawn, Travertine, Tide or Graphite. Each has a light and a dark version and follows your Mac's appearance.
@@ -153,7 +155,7 @@ src/
 ├── preload/index.ts       The bridge: exposes window.otium to the panel
 └── renderer/              The panel (React)
     └── src/
-        ├── App.tsx        Header and the three screens: timers, Edit reminders, Appearance
+        ├── App.tsx        Header and the four screens: timers, Edit reminders, Appearance, About
         ├── components/    ListView, GlanceView, ReminderEditor, AppearanceSection, ReminderIcon, Icons
         ├── lib/           time.ts: countdown formatting; radioKeys.ts: arrow keys for option groups
         ├── hooks/         useTimers: live data from the engine

@@ -1,20 +1,21 @@
 import { forwardRef, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Ellipsis, Palette, Pencil } from 'lucide-react'
+import { Ellipsis, Info, Palette, Pencil } from 'lucide-react'
 import { PowerIcon } from './Icons'
 
 interface Props {
   onEdit: () => void
   onAppearance: () => void
+  onAbout: () => void
 }
 
 // Why: the header had grown crowded with things of very different importance. Sorting by how
 // often they're used keeps rare things one calm click away instead of on show all day.
 /**
  * The "…" button in the header. It holds the things you use less often:
- * Edit reminders, Appearance and Quit. The button is forwarded so focus can
+ * Edit reminders, Appearance, About and Quit. The button is forwarded so focus can
  * come back to it after you return from one of those screens.
  */
-export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({ onEdit, onAppearance }, ref) {
+export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({ onEdit, onAppearance, onAbout }, ref) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
   const localButton = useRef<HTMLButtonElement | null>(null)
@@ -90,6 +91,10 @@ export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({
           <button type="button" role="menuitem" className="more-item" onClick={choose(onAppearance)}>
             <Palette size={14} strokeWidth={1.75} aria-hidden="true" />
             Appearance
+          </button>
+          <button type="button" role="menuitem" className="more-item" onClick={choose(onAbout)}>
+            <Info size={14} strokeWidth={1.75} aria-hidden="true" />
+            About Otium
           </button>
           <div className="more-sep" role="separator" />
           <button type="button" role="menuitem" className="more-item" onClick={choose(() => window.otium.quit())}>
