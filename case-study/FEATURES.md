@@ -256,6 +256,6 @@ The accessibility pass (28 Nov) came after the v1.0 tag, so it belongs to v2.0.
 
 # What's next
 
-See [Ideas for future versions](../README.md#ideas-for-future-versions) in the README: renaming the built-in reminders, manual restart, starting Focus by itself, pausing when you step away, and not interrupting calls.
+See [Ideas for future versions](../README.md#ideas-for-future-versions) in the README: renaming the built-in reminders, manual restart, starting Focus by itself, and not interrupting calls.
 
 *When a feature is released, add it here as the next number, with its version, and add it to the changelog.*

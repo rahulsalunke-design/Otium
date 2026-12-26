@@ -39,7 +39,9 @@ Moving between the timers, Edit reminders and Appearance is animated too: the ne
 
 **About Otium** (in the **…** menu) shows the version, when it was released and who made it.
 
-**Appearance** (in the **…** menu) changes the look straight away:
+**Pause when I'm away.** When you haven't touched the mouse or keyboard for 3 minutes, or the screen locks or the Mac sleeps, countdowns wait at the time they showed when you left, and carry on when you're back. After 15 minutes away they start fresh, since that was a break. Videos and calls count as being here, because those apps ask macOS to keep the screen on. Otium can't see you, so long reading without scrolling, or time on your phone at the desk, looks like being away: choose a longer time, or switch it off, in **Settings** (in the **…** menu).
+
+**Appearance** (in **Settings**) changes the look straight away:
 
 - **Theme**: Sage (default), Dusk, Dawn, Travertine, Tide or Graphite. Each has a light and a dark version and follows your Mac's appearance.
 - **Follow day**: Dawn until 11:00, Sage until 17:00, then Dusk.
@@ -148,6 +150,8 @@ src/
 │   ├── notifier.ts        macOS notifications and the Snooze button
 │   ├── breakScreen.ts     The full-screen break: one see-through window per display, closed by Esc or when the break ends
 │   ├── petWindow.ts       The break pet's small corner window (never takes the keyboard)
+│   ├── away.ts            Reads idle time, screen lock, sleep and "keep the screen on" from macOS
+│   ├── awayWatcher.ts     Decides whether you're here or away
 │   ├── sounds.ts          Plays reminder sounds with macOS's built-in afplay
 │   ├── tray.ts            Menu bar icon and the panel window under it
 │   ├── store.ts           Saved reminders (electron-store), checked and cleaned on every save
@@ -155,8 +159,8 @@ src/
 ├── preload/index.ts       The bridge: exposes window.otium to the panel
 └── renderer/              The panel (React)
     └── src/
-        ├── App.tsx        Header and the four screens: timers, Edit reminders, Appearance, About
-        ├── components/    ListView, GlanceView, ReminderEditor, AppearanceSection, ReminderIcon, Icons
+        ├── App.tsx        Header and the five screens: timers, Edit reminders, Settings, Appearance, About
+        ├── components/    ListView, GlanceView, ReminderEditor, SettingsSection, AppearanceSection, ReminderIcon, Icons
         ├── lib/           time.ts: countdown formatting; radioKeys.ts: arrow keys for option groups
         ├── hooks/         useTimers: live data from the engine
         ├── styles.css     Colours (light and dark), type, layout
@@ -193,8 +197,7 @@ Short usability sessions with a few people pointed to these gaps:
 
 The code already has places for these:
 
-- **Idle detection**: use Electron's `powerMonitor` to call `pauseAll()` / `resumeAll()` in `timers.ts` when you step away.
-- **Bulk stop and freeze**: the same `pauseAll()` / `resumeAll()` in `timers.ts` already hold every countdown and bring back only the ones they paused, so both ideas above can build on them (a timer to resume after a set time, and a source that says when a meeting or Focus starts and ends).
+- **Bulk stop and freeze**: `startAway()` / `endAway()` in `timers.ts` already hold every countdown and bring back only the ones they paused, so both ideas above can build on them (a timer to resume after a set time, and a source that says when a meeting or Focus starts and ends).
 - **Spotify detection**: check what's playing via `osascript`, for example to hold reminders during calls or focus music. This would go in a new `src/main/integrations/` folder.
 - **Not during calls**: before showing a full-screen break, check whether the microphone or camera is in use (CoreAudio's and CoreMediaIO's "is running somewhere" flags, read by a small native helper). That only says on or off, never listens, and needs no permission. During a call, fall back to the notification. It would go in `main/breakScreen.ts`.
 

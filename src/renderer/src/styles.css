@@ -2301,3 +2301,81 @@ button.focus-pill[aria-expanded='true'] {
   margin: 0;
   user-select: text;
 }
+
+/* The note shown the first time you come back: text on top, the two answers below. */
+.away-note {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.away-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Why: Settings uses the same card and row height as Edit reminders, so it feels like the
+   same place. */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.set-title {
+  margin: 0;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.set-title:not(:first-child) {
+  margin-top: 8px;
+}
+
+.set-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+  color: var(--text);
+}
+
+.set-row + .set-row {
+  border-top: 1px solid var(--border);
+}
+
+.set-row > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+button.set-row {
+  border-radius: 11px;
+}
+
+button.set-row:hover {
+  background: var(--hover);
+}
+
+.set-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.set-hint {
+  display: block;
+  font-size: 12px;
+  color: var(--subtle);
+}

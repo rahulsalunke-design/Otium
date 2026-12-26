@@ -203,6 +203,30 @@ export const FOCUS_CHOICES = [
 /** Long enough for "until tomorrow morning", which can be up to about 29 hours away. */
 export const MAX_FOCUS_MINUTES = 36 * 60
 
+// Why: this is about you and your Mac, not about one reminder, so it's one choice for the whole
+// app. On by default, because a reminder that rings to an empty chair helps nobody.
+export interface AwaySettings {
+  /** Timers wait while you're away. */
+  enabled: boolean
+  /** Minutes without touching the mouse or keyboard before you count as away. */
+  afterMinutes: number
+  /** Videos and calls count as being here, even if you touch nothing. */
+  countMedia: boolean
+  /** After LONG_AWAY_MINUTES, countdowns start from the full length instead of carrying on. */
+  freshAfterLong: boolean
+}
+export const AWAY_AFTER_CHOICES = [2, 3, 5, 10] as const
+export const LONG_AWAY_MINUTES = 15
+export const DEFAULT_AWAY: AwaySettings = { enabled: true, afterMinutes: 3, countMedia: true, freshAfterLong: true }
+
+/** What the panel says about being away. */
+export interface AwayState {
+  /** Timers are waiting right now. */
+  waiting: boolean
+  /** The note shown the first time you come back, until you answer it. */
+  note: 'none' | 'continued' | 'fresh'
+}
+
 // Why: both sides use these names, so a typing mistake shows up as an error instead of a button
 // that silently does nothing.
 /** Message names between the panel and the engine. */
@@ -223,6 +247,11 @@ export const IPC = {
   focusEnd: 'focus:end',
   focusUpdate: 'focus:update',
   previewPet: 'pet:preview',
+  getAwaySettings: 'away:get-settings',
+  setAwaySettings: 'away:set-settings',
+  awayGet: 'away:get',
+  awayUpdate: 'away:update',
+  awayAnswer: 'away:answer',
   quit: 'app:quit'
 } as const
 
@@ -247,6 +276,13 @@ export interface OtiumApi {
   /** Ends focus now; the paused timers start fresh. */
   endFocus(): Promise<void>
   onFocus(listener: (focus: FocusState) => void): () => void
+  getAwaySettings(): Promise<AwaySettings>
+  /** Saves the away settings and applies them. */
+  setAwaySettings(settings: AwaySettings): Promise<AwaySettings>
+  getAway(): Promise<AwayState>
+  onAway(listener: (away: AwayState) => void): () => void
+  /** Answers the first-time note: keep pausing when away, or turn it off. */
+  answerAwayNote(keepOn: boolean): Promise<void>
   /** Sends the break pet away. */
   closePet(): void
   /** Shows the chosen pet for a few seconds, to see what it looks like. */

@@ -1,10 +1,13 @@
 import Store from 'electron-store'
 import {
+  AWAY_AFTER_CHOICES,
   BUILT_IN_REMINDERS,
+  DEFAULT_AWAY,
   DEFAULT_APPEARANCE,
   PET_IDS,
   THEME_CHOICES,
   type Appearance,
+  type AwaySettings,
   type PetId,
   type ThemeChoice,
   DEFAULT_ICON,
@@ -26,6 +29,9 @@ import {
 interface Settings {
   reminders: Reminder[]
   appearance: Appearance
+  away: AwaySettings
+  /** The first-time "your timers waited" note has been answered. */
+  awayNoteSeen: boolean
   /** Start Otium when you log in to your Mac (on by default). */
   openAtLogin: boolean
   /** Old format (v1): minutes per built-in reminder. Migrated on first load. */
@@ -34,7 +40,7 @@ interface Settings {
 
 // Saved as JSON in ~/Library/Application Support/Otium/config.json
 const store = new Store<Settings>({
-  defaults: { reminders: BUILT_IN_REMINDERS, appearance: DEFAULT_APPEARANCE, openAtLogin: true }
+  defaults: { reminders: BUILT_IN_REMINDERS, appearance: DEFAULT_APPEARANCE, away: DEFAULT_AWAY, awayNoteSeen: false, openAtLogin: true }
 })
 
 // Why: ids are also used in window addresses (#break=…, #pet=…), so only plain letters, numbers
@@ -163,6 +169,35 @@ export function saveAppearance(input: unknown): Appearance {
   const appearance = cleanAppearance(input)
   store.set('appearance', appearance)
   return appearance
+}
+
+/** Keeps the away settings to known values. Everything is on unless clearly switched off. */
+export function cleanAway(input: unknown): AwaySettings {
+  const a = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
+  return {
+    enabled: a.enabled !== false,
+    afterMinutes: AWAY_AFTER_CHOICES.find((m) => m === a.afterMinutes) ?? DEFAULT_AWAY.afterMinutes,
+    countMedia: a.countMedia !== false,
+    freshAfterLong: a.freshAfterLong !== false
+  }
+}
+
+export function getAwaySettings(): AwaySettings {
+  return cleanAway(store.get('away'))
+}
+
+export function saveAwaySettings(input: unknown): AwaySettings {
+  const away = cleanAway(input)
+  store.set('away', away)
+  return away
+}
+
+export function getAwayNoteSeen(): boolean {
+  return store.get('awayNoteSeen') === true
+}
+
+export function saveAwayNoteSeen(): void {
+  store.set('awayNoteSeen', true)
 }
 
 // Why: anything except a clear "off" counts as on, because on is the default.

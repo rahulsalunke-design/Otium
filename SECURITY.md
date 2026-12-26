@@ -8,7 +8,8 @@ Otium is a small menu bar app. It is built to need as little trust as possible.
 - **Settings are private.** They are stored in your own user folder, readable only by your account.
 - **No outside code.** Everything on screen is the app's own code. Reminder names are shown as plain text and never run as code, and a content rule blocks outside scripts.
 - **Locked-down windows.** Each window is sandboxed and cut off from the system. The panel can only ask the app for a short, checked list of things (start a timer, change a setting, and so on); anything else is ignored.
-- **One outside program.** The only program Otium starts is macOS's own sound player, with a fixed file.
+- **Two outside programs.** Otium starts only macOS's own sound player, with a fixed file, and macOS's `pmset`, to read whether an app is keeping the screen on.
+- **Away detection sees very little.** Otium reads how many seconds ago the mouse or keyboard was last used, and whether the screen is locked. It never sees keys, clicks, windows or the camera, and it saves none of it.
 
 ## Hardening in the build
 

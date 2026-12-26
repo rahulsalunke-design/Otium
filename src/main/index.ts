@@ -6,11 +6,12 @@ import { TimerEngine } from './timers'
 import { createTray, setGlass } from './tray'
 import { createNotifier, notifyFocusEnded } from './notifier'
 import { registerIpc } from './ipc'
-import { getAppearance, getReminders } from './store'
+import { getAppearance, getAwaySettings, getReminders } from './store'
 import { playSound } from './sounds'
 import { applyOpenAtLogin } from './login'
 import { setupBreakScreen } from './breakScreen'
 import { setupPet } from './petWindow'
+import { setupAway } from './away'
 
 // Why: two copies would mean two menu bar icons and every reminder going off twice. Opening
 // Otium again just shows the panel of the copy that's running.
@@ -49,7 +50,7 @@ if (!app.requestSingleInstanceLock()) {
 
     // Why: Glass is applied here, before the panel is first opened, so the saved look is there
     // from the start.
-    registerIpc(engine, panel)
+    registerIpc(engine, panel, setupAway(engine, getAwaySettings()))
     setGlass(panel, getAppearance().glass)
 
     // Switched-on reminders start on their own (a break app you have to remember

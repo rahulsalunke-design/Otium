@@ -1,10 +1,10 @@
 import { forwardRef, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Ellipsis, Info, Palette, Pencil } from 'lucide-react'
+import { Ellipsis, Info, Pencil, Settings } from 'lucide-react'
 import { PowerIcon } from './Icons'
 
 interface Props {
   onEdit: () => void
-  onAppearance: () => void
+  onSettings: () => void
   onAbout: () => void
 }
 
@@ -12,10 +12,10 @@ interface Props {
 // often they're used keeps rare things one calm click away instead of on show all day.
 /**
  * The "…" button in the header. It holds the things you use less often:
- * Edit reminders, Appearance, About and Quit. The button is forwarded so focus can
+ * Edit reminders, Settings, About and Quit. The button is forwarded so focus can
  * come back to it after you return from one of those screens.
  */
-export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({ onEdit, onAppearance, onAbout }, ref) {
+export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({ onEdit, onSettings, onAbout }, ref) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
   const localButton = useRef<HTMLButtonElement | null>(null)
@@ -88,9 +88,9 @@ export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({
             <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
             Edit reminders
           </button>
-          <button type="button" role="menuitem" className="more-item" onClick={choose(onAppearance)}>
-            <Palette size={14} strokeWidth={1.75} aria-hidden="true" />
-            Appearance
+          <button type="button" role="menuitem" className="more-item" onClick={choose(onSettings)}>
+            <Settings size={14} strokeWidth={1.75} aria-hidden="true" />
+            Settings
           </button>
           <button type="button" role="menuitem" className="more-item" onClick={choose(onAbout)}>
             <Info size={14} strokeWidth={1.75} aria-hidden="true" />

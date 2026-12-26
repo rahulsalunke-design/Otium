@@ -31,6 +31,8 @@ interface TimerEvents {
   change: [timers: TimerSnapshot[]]
   /** Focus mode started, was changed or ended (`endedByTimer`: its time ran out). */
   focus: [state: FocusState, endedByTimer: boolean]
+  /** You left or came back (`resumed`: something was waiting and is counting again; `fresh`: from its full length). */
+  away: [fresh: boolean, resumed?: boolean]
 }
 
 // Why: each reminder has its own rhythm (eyes every 20 min, standing every 45), so there's one
@@ -39,15 +41,16 @@ interface TimerEvents {
  * The reminder clocks, one per switched-on reminder. Lives in the main process
  * so it keeps running while the panel is closed.
  *
- * v2 hooks: `pauseAll` / `resumeAll` are for idle detection (powerMonitor),
- * and anything that should happen on a reminder (a full-screen break overlay)
- * can listen to the `fired` event next to the notifier.
+ * `startAway` / `endAway` are called by the away watcher (awayWatcher.ts), and
+ * anything that should happen on a reminder (a full-screen break) listens to
+ * the `fired` event next to the notifier.
  */
 export class TimerEngine extends EventEmitter<TimerEvents> {
   /** Kept in the same order as the reminders list. */
   private timers = new Map<string, TimerState>()
   private interval: NodeJS.Timeout | null = null
-  private pausedByAll = new Set<string>()
+  /** Away: countdowns wait until you're back at the Mac. */
+  private away: { since: number; held: Set<string> } | null = null
   /** Focus mode: every timer that was counting is held (paused) until it ends. */
   private focus: { endsAt: number | null; held: Set<string> } | null = null
 
@@ -121,11 +124,12 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
         next.set(r.id, t)
       }
     }
-    for (const id of this.pausedByAll) if (!next.has(id)) this.pausedByAll.delete(id)
+    this.away?.held.forEach((id) => !next.has(id) && this.away?.held.delete(id))
     this.timers = next
     // A reminder added or retimed during focus waits like the rest.
     this.focus?.held.forEach((id) => !next.has(id) && this.focus?.held.delete(id))
     this.holdRunning()
+    this.holdForAway(this.now())
     this.changed()
   }
 
@@ -171,20 +175,59 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
     this.changed()
   }
 
-  /** v2: pause everything that is running (e.g. when the Mac goes idle). */
-  pauseAll(): void {
-    for (const t of this.timers.values()) {
-      if (t.status === 'running') {
-        this.pausedByAll.add(t.id)
-        this.pause(t.id)
-      }
-    }
+  isAway(): boolean {
+    return this.away !== null
   }
 
-  /** v2: resume only what `pauseAll` paused. */
-  resumeAll(): void {
-    for (const id of this.pausedByAll) if (this.timers.has(id)) this.start(id)
-    this.pausedByAll.clear()
+  /** How long you've been away, in ms (0 when you're here). */
+  awayFor(): number {
+    return this.away ? this.now() - this.away.since : 0
+  }
+
+  /** Whether any countdown is waiting for you to come back. */
+  isWaiting(): boolean {
+    return this.away !== null && this.away.held.size > 0
+  }
+
+  // Why: you only count as away after a few quiet minutes, but you left before that. Going back
+  // to the moment you left means those minutes aren't lost.
+  /** You left at `since`: every countdown waits, showing the time it had then. Breaks carry on. */
+  startAway(since: number): void {
+    if (this.away) return
+    this.away = { since, held: new Set() }
+    this.holdForAway(since)
+    this.emit('away', false)
+    this.changed()
+  }
+
+  /** You're back: what was waiting carries on, or starts from its full length (`fresh`). */
+  endAway(fresh: boolean): void {
+    if (!this.away) return
+    const { held } = this.away
+    this.away = null
+    let resumed = false
+    for (const id of held) {
+      const t = this.timers.get(id)
+      if (!t || t.status !== 'paused') continue
+      if (fresh) this.beginCycle(t, this.now())
+      else this.run(t)
+      resumed = true
+    }
+    this.emit('away', fresh, resumed)
+    this.changed()
+  }
+
+  /** While you're away, stops anything counting down and remembers it. */
+  private holdForAway(at: number): void {
+    if (!this.away) return
+    for (const t of this.timers.values()) {
+      if (t.status !== 'running' || t.endsAt === null) continue
+      this.away.held.add(t.id)
+      // If it went off after you left, it can't have more than one full round left.
+      t.remainingMs = Math.min(t.cycleMs, Math.max(0, t.endsAt - at))
+      t.endsAt = null
+      t.status = 'paused'
+    }
   }
 
   focusState(): FocusState {
@@ -213,6 +256,8 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
       const t = this.timers.get(id)
       if (t) this.beginCycle(t, now)
     }
+    // Focus can run out while you're away ("Until tomorrow"): the fresh countdowns wait for you.
+    this.holdForAway(now)
     this.emit('focus', this.focusState(), endedByTimer)
     this.changed()
   }
@@ -274,6 +319,7 @@ export class TimerEngine extends EventEmitter<TimerEvents> {
       if (t.status === 'cooldown') {
         // The break is over: count down again, quietly.
         this.beginCycle(t, now)
+        this.holdForAway(now)
         continue
       }
       if (t.status !== 'running') continue

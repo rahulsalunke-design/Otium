@@ -2,6 +2,11 @@
 
 Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
+## Unreleased
+
+- **Pause when I'm away.** After 3 quiet minutes (or 2, 5 or 10), or as soon as the screen locks or the Mac sleeps, countdowns wait at the time they showed when you left, and carry on when you're back. After 15 minutes away they start fresh. Videos and calls count as being here. On by default; the first time it happens, Otium explains it and lets you turn it off.
+- **Settings.** A new screen in the **…** menu for choices about the whole app. Appearance moved inside it.
+
 ## v2.3 (25 December 2026)
 
 - **About Otium.** A new item in the **…** menu opens a short About screen: what Otium is, the version, when that version was released and who made it. It works with no internet.

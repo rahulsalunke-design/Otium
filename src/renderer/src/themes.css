@@ -239,7 +239,7 @@
 
 :root[data-glass] .list,
 :root[data-glass] .glance-tile,
-:root[data-glass] .settings,
+:root[data-glass] .set-card,
 :root[data-glass] .empty {
   background: color-mix(in srgb, var(--surface) 55%, transparent);
   border-color: color-mix(in srgb, var(--border) 55%, transparent);

@@ -9,12 +9,15 @@ import { AppearanceSection } from './components/AppearanceSection'
 import { FocusControl } from './components/FocusControl'
 import { MoreMenu } from './components/MoreMenu'
 import { AboutSection } from './components/AboutSection'
+import { SettingsSection } from './components/SettingsSection'
 import { useFocus } from './hooks/useFocus'
+import { useAway } from './hooks/useAway'
 import { BackIcon, PowerIcon } from './components/Icons'
 import { radioKeyDown } from './lib/radioKeys'
 
-/** timers: the main panel · edit: Edit reminders · appearance: the look · about: version and maker. */
-type View = 'timers' | 'edit' | 'appearance' | 'about'
+/** timers: the main panel · edit: Edit reminders · settings: away and the way into Appearance ·
+ * appearance: the look · about: version and maker. */
+type View = 'timers' | 'edit' | 'settings' | 'appearance' | 'about'
 
 // Why: you choose List or Glance once and expect it to stay that way next time.
 const VIEW_KEY = 'otium.panelView'
@@ -52,6 +55,7 @@ function applyAppearance(a: Appearance, now: Date): void {
 export function App() {
   const timers = useTimers()
   const focus = useFocus()
+  const away = useAway()
   const [view, setView] = useState<View>('timers')
   const [panelView, setPanelView] = useState<PanelView>(loadPanelView)
   const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE)
@@ -141,16 +145,17 @@ export function App() {
   }
 
   /** Changes screen with a short slide: in from the right going forward, from the left going back. */
-  const goTo = (next: View) => {
+  const goTo = (next: View, move: 'forward' | 'back' = next === 'timers' ? 'back' : 'forward') => {
     if (next === view) return
     lastChange.current = 'screen'
-    setScreenMove(next === 'timers' ? 'back' : 'forward')
+    setScreenMove(move)
     glideNextResize()
     setView(next)
   }
 
+  // Appearance is opened from Settings, so Back returns there first.
   const goBack = () => {
-    goTo('timers')
+    goTo(view === 'appearance' ? 'settings' : 'timers', 'back')
   }
 
   const choosePanelView = (next: PanelView) => {
@@ -204,7 +209,7 @@ export function App() {
     </button>
   )
 
-  // Edit reminders, Appearance and About share a simple header: Back, title, Quit.
+  // Edit reminders, Settings, Appearance and About share a simple header: Back, title, Quit.
   // Nothing needs confirming on the way out.
   const backHeader = (title: string) => (
     <>
@@ -213,7 +218,7 @@ export function App() {
         className="icon-button"
         ref={backRef}
         onClick={goBack}
-        aria-label="Back to timers"
+        aria-label={view === 'appearance' ? 'Back to Settings' : 'Back to timers'}
         title="Back"
       >
         <BackIcon />
@@ -228,6 +233,8 @@ export function App() {
   let header
   if (view === 'edit') {
     header = backHeader('Edit reminders')
+  } else if (view === 'settings') {
+    header = backHeader('Settings')
   } else if (view === 'appearance') {
     header = backHeader('Appearance')
   } else if (view === 'about') {
@@ -242,7 +249,7 @@ export function App() {
           <MoreMenu
             ref={moreRef}
             onEdit={() => goTo('edit')}
-            onAppearance={() => goTo('appearance')}
+            onSettings={() => goTo('settings')}
             onAbout={() => goTo('about')}
           />
         </div>
@@ -268,8 +275,33 @@ export function App() {
                 </button>
               </div>
             )}
+            {/* Focus already explains why timers are paused, so the away strip stays out of its way. */}
+            {view === 'timers' && !focus.active && away.waiting && (
+              <div className="focus-strip" role="status">
+                <span>Paused while you're away.</span>
+              </div>
+            )}
+            {view === 'timers' && !away.waiting && away.note !== 'none' && (
+              <div className="focus-strip away-note" role="status">
+                <span>
+                  {away.note === 'fresh'
+                    ? 'Welcome back. Your timers start fresh.'
+                    : 'Welcome back. Your timers waited for you.'}
+                </span>
+                <div className="away-actions">
+                  <button type="button" className="button" onClick={() => window.otium.answerAwayNote(false)}>
+                    Turn off
+                  </button>
+                  <button type="button" className="button primary" onClick={() => window.otium.answerAwayNote(true)}>
+                    Keep on
+                  </button>
+                </div>
+              </div>
+            )}
             {view === 'edit' ? (
               <ReminderEditor />
+            ) : view === 'settings' ? (
+              <SettingsSection onAppearance={() => goTo('appearance')} />
             ) : view === 'about' ? (
               <AboutSection />
             ) : view === 'appearance' ? (
