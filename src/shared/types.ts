@@ -227,6 +227,27 @@ export interface AwayState {
   note: 'none' | 'continued' | 'fresh'
 }
 
+// Why: Otium opens as a small icon and stays quiet for 20 minutes, so new people can't tell
+// what it does. The tutorial lets them try it in about a minute.
+/** Everything the tutorial's buttons can ask for. */
+export const TOUR_ACTIONS = ['begin', 'next', 'skip', 'fewer', 'more', 'pause', 'play', 'reset', 'fire', 'snooze'] as const
+export type TourAction = (typeof TOUR_ACTIONS)[number]
+export const TOUR_LAST_STEP = 4
+/** The practice reminder starts here, so there's something to change. */
+export const TOUR_START_MINUTES = 5
+
+export interface TourState {
+  /** 0 to TOUR_LAST_STEP, or null when the tutorial isn't showing. */
+  step: number | null
+  /** The time picked for the practice reminder. */
+  minutes: number
+  /** The practice reminder, once it's counting. */
+  timer: TimerSnapshot | null
+  /** Pause has been tried. */
+  tried: boolean
+  snoozed: boolean
+}
+
 // Why: both sides use these names, so a typing mistake shows up as an error instead of a button
 // that silently does nothing.
 /** Message names between the panel and the engine. */
@@ -252,6 +273,9 @@ export const IPC = {
   awayGet: 'away:get',
   awayUpdate: 'away:update',
   awayAnswer: 'away:answer',
+  tourGet: 'tour:get',
+  tourAct: 'tour:act',
+  tourUpdate: 'tour:update',
   quit: 'app:quit'
 } as const
 
@@ -283,6 +307,10 @@ export interface OtiumApi {
   onAway(listener: (away: AwayState) => void): () => void
   /** Answers the first-time note: keep pausing when away, or turn it off. */
   answerAwayNote(keepOn: boolean): Promise<void>
+  getTour(): Promise<TourState>
+  /** Presses one of the tutorial's buttons ('begin' starts or replays it). */
+  tourAct(action: TourAction): void
+  onTour(listener: (tour: TourState) => void): () => void
   /** Sends the break pet away. */
   closePet(): void
   /** Shows the chosen pet for a few seconds, to see what it looks like. */

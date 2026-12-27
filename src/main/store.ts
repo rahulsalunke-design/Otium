@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { app } from 'electron'
 import Store from 'electron-store'
 import {
   AWAY_AFTER_CHOICES,
@@ -34,14 +37,21 @@ interface Settings {
   awayNoteSeen: boolean
   /** Start Otium when you log in to your Mac (on by default). */
   openAtLogin: boolean
+  /** The tutorial was finished or skipped. Missing for people who had Otium before it existed. */
+  tourSeen?: boolean
   /** Old format (v1): minutes per built-in reminder. Migrated on first load. */
   durations?: Record<string, number>
 }
+
+// Why: checked before the settings file is made below, because that is the only moment a new
+// install looks different from an old one.
+const newInstall = !existsSync(join(app.getPath('userData'), 'config.json'))
 
 // Saved as JSON in ~/Library/Application Support/Otium/config.json
 const store = new Store<Settings>({
   defaults: { reminders: BUILT_IN_REMINDERS, appearance: DEFAULT_APPEARANCE, away: DEFAULT_AWAY, awayNoteSeen: false, openAtLogin: true }
 })
+if (newInstall) store.set('tourSeen', false)
 
 // Why: ids are also used in window addresses (#break=…, #pet=…), so only plain letters, numbers
 // and dashes are allowed.
@@ -198,6 +208,15 @@ export function getAwayNoteSeen(): boolean {
 
 export function saveAwayNoteSeen(): void {
   store.set('awayNoteSeen', true)
+}
+
+// Why: people who already use Otium know how it works, so only a new install says a clear "no".
+export function getTourSeen(): boolean {
+  return store.get('tourSeen') !== false
+}
+
+export function saveTourSeen(): void {
+  store.set('tourSeen', true)
 }
 
 // Why: anything except a clear "off" counts as on, because on is the default.

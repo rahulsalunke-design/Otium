@@ -4,6 +4,7 @@ Each version is a tag on GitHub (and a GitHub Release). The newest is first. For
 
 ## Unreleased
 
+- **First-run tutorial.** A new install opens the panel by itself and shows Otium in five short steps: find the icon, set a practice reminder to 1 minute, pause and play it, see it go off, then choose your own Stand up time. The practice reminder has its own clock, so your real ones aren't touched. Skip it any time, or replay it from **How to use Otium** in the **…** menu. People updating from an older version don't see it by themselves.
 - **Pause when I'm away.** After 3 quiet minutes (or 2, 5 or 10), or as soon as the screen locks or the Mac sleeps, countdowns wait at the time they showed when you left, and carry on when you're back. After 15 minutes away they start fresh. Videos and calls count as being here. On by default; the first time it happens, Otium explains it and lets you turn it off.
 - **Settings.** A new screen in the **…** menu for choices about the whole app. Appearance moved inside it.
 

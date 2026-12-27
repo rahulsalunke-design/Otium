@@ -37,6 +37,8 @@ Switching views is animated: the highlight slides across, the new view's rows or
 
 Moving between the timers, Edit reminders and Appearance is animated too: the new screen drifts in a few pixels (from the right going in, from the left coming back) while the header fades across and the window glides to its new height.
 
+**First time here?** Otium opens a short, hands-on tutorial on a new install. To see it again, choose **How to use Otium** in the **…** menu.
+
 **About Otium** (in the **…** menu) shows the version, when it was released and who made it.
 
 **Pause when I'm away.** When you haven't touched the mouse or keyboard for 3 minutes, or the screen locks or the Mac sleeps, countdowns wait at the time they showed when you left, and carry on when you're back. After 15 minutes away they start fresh, since that was a break. Videos and calls count as being here, because those apps ask macOS to keep the screen on. Otium can't see you, so long reading without scrolling, or time on your phone at the desk, looks like being away: choose a longer time, or switch it off, in **Settings** (in the **…** menu).
@@ -152,6 +154,7 @@ src/
 │   ├── petWindow.ts       The break pet's small corner window (never takes the keyboard)
 │   ├── away.ts            Reads idle time, screen lock, sleep and "keep the screen on" from macOS
 │   ├── awayWatcher.ts     Decides whether you're here or away
+│   ├── tour.ts            The first-run tutorial: its steps and the practice reminder's own clock
 │   ├── sounds.ts          Plays reminder sounds with macOS's built-in afplay
 │   ├── tray.ts            Menu bar icon and the panel window under it
 │   ├── store.ts           Saved reminders (electron-store), checked and cleaned on every save
@@ -159,7 +162,7 @@ src/
 ├── preload/index.ts       The bridge: exposes window.otium to the panel
 └── renderer/              The panel (React)
     └── src/
-        ├── App.tsx        Header and the five screens: timers, Edit reminders, Settings, Appearance, About
+        ├── App.tsx        Header and the screens: timers, Edit reminders, Settings, Appearance, About, and the tutorial
         ├── components/    ListView, GlanceView, ReminderEditor, SettingsSection, AppearanceSection, ReminderIcon, Icons
         ├── lib/           time.ts: countdown formatting; radioKeys.ts: arrow keys for option groups
         ├── hooks/         useTimers: live data from the engine

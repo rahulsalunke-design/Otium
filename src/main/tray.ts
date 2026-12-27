@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
-import { BrowserWindow, Menu, Tray, app, nativeImage, nativeTheme, screen, shell } from 'electron'
+import { BrowserWindow, Menu, Tray, app, nativeImage, nativeTheme, screen, shell, systemPreferences } from 'electron'
 import trayIcon from '../../resources/trayTemplate.png?asset'
 import trayIcon2x from '../../resources/trayTemplate@2x.png?asset'
 import { getOpenAtLogin } from './store'
@@ -15,7 +15,12 @@ const GAP = 6
 // Why: Otium should be one click away but never in the way, so it lives in the menu bar with no
 // Dock icon and no normal window.
 /** The menu bar icon and the little panel that drops down from it. */
-export function createTray(): { tray: Tray; panel: BrowserWindow; showPanel: () => void } {
+export function createTray(): {
+  tray: Tray
+  panel: BrowserWindow
+  showPanel: () => void
+  setCalling: (on: boolean) => void
+} {
   const panel = new BrowserWindow({
     width: PANEL_WIDTH,
     height: INITIAL_HEIGHT,
@@ -58,6 +63,7 @@ export function createTray(): { tray: Tray; panel: BrowserWindow; showPanel: () 
   }
 
   const icon = nativeImage.createFromPath(trayIcon)
+  const icon2x = nativeImage.createFromPath(trayIcon2x)
   icon.addRepresentation({ scaleFactor: 2, buffer: readFileSync(trayIcon2x) })
   icon.setTemplateImage(true) // macOS colours it to match the menu bar
 
@@ -121,7 +127,38 @@ export function createTray(): { tray: Tray; panel: BrowserWindow; showPanel: () 
   tray.on('click', togglePanel)
   tray.on('right-click', () => tray.popUpContextMenu(buildMenu()))
 
-  return { tray, panel, showPanel }
+  // Why: "look for this icon" only helps if the eye can find it among all the others.
+  /** Makes the icon fade in and out slowly (the tutorial's first step). Still if you prefer less motion. */
+  let pulse: NodeJS.Timeout | undefined
+  const setCalling = (on: boolean) => {
+    if (on === (pulse !== undefined)) return
+    clearInterval(pulse)
+    pulse = undefined
+    tray.setImage(icon)
+    if (!on || systemPreferences.getAnimationSettings().prefersReducedMotion) return
+    const faded = fade(icon2x, 0.35)
+    let dim = false
+    pulse = setInterval(() => {
+      dim = !dim
+      tray.setImage(dim ? faded : icon)
+    }, 700)
+  }
+
+  return { tray, panel, showPanel, setCalling }
+}
+
+/** The same menu bar icon, more see-through. */
+function fade(image: Electron.NativeImage, opacity: number): Electron.NativeImage {
+  const scaleFactor = image.getScaleFactors().at(-1) ?? 1
+  const { width, height } = image.getSize(scaleFactor)
+  const pixels = image.toBitmap({ scaleFactor }).map((v) => Math.round(v * opacity))
+  const faded = nativeImage.createFromBitmap(Buffer.from(pixels), {
+    width: width * scaleFactor,
+    height: height * scaleFactor,
+    scaleFactor: 2
+  })
+  faded.setTemplateImage(true)
+  return faded
 }
 
 // Why: macOS's own blur looks right on every wallpaper. A blur drawn by the page can't see what

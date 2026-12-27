@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LayoutGrid, List } from 'lucide-react'
-import { DEFAULT_APPEARANCE, themeForTime, type Appearance, type PanelView } from '@shared/types'
+import { DEFAULT_APPEARANCE, TOUR_LAST_STEP, themeForTime, type Appearance, type PanelView } from '@shared/types'
 import { useTimers } from './hooks/useTimers'
 import { ListView } from './components/ListView'
 import { GlanceView } from './components/GlanceView'
@@ -10,8 +10,10 @@ import { FocusControl } from './components/FocusControl'
 import { MoreMenu } from './components/MoreMenu'
 import { AboutSection } from './components/AboutSection'
 import { SettingsSection } from './components/SettingsSection'
+import { TourSection } from './components/TourSection'
 import { useFocus } from './hooks/useFocus'
 import { useAway } from './hooks/useAway'
+import { useTour } from './hooks/useTour'
 import { BackIcon, PowerIcon } from './components/Icons'
 import { radioKeyDown } from './lib/radioKeys'
 
@@ -56,6 +58,7 @@ export function App() {
   const timers = useTimers()
   const focus = useFocus()
   const away = useAway()
+  const tour = useTour()
   const [view, setView] = useState<View>('timers')
   const [panelView, setPanelView] = useState<PanelView>(loadPanelView)
   const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE)
@@ -136,6 +139,19 @@ export function App() {
     if (view !== 'timers') backRef.current?.focus()
     else moreRef.current?.focus()
   }, [view])
+
+  // Why: the tutorial takes the place of the timers. On its last step the header is already the
+  // real one, so its menus can be tried (and Back returns to the tutorial).
+  const tourStep = view === 'timers' ? (tour?.step ?? null) : null
+  const touring = tourStep !== null
+
+  // When the tutorial ends, its button is gone, so focus goes to the … button, where the
+  // tutorial can be found again.
+  const wasTouring = useRef(false)
+  useEffect(() => {
+    if (wasTouring.current && tour?.step === null) moreRef.current?.focus()
+    wasTouring.current = tour?.step != null
+  }, [tour?.step])
 
   /** Lets the window glide to its new height for the next half second. */
   const glideNextResize = () => {
@@ -239,6 +255,15 @@ export function App() {
     header = backHeader('Appearance')
   } else if (view === 'about') {
     header = backHeader('About')
+  } else if (touring && tourStep < TOUR_LAST_STEP) {
+    header = (
+      <>
+        <h1 className="wordmark">Otium</h1>
+        <button type="button" className="text-button muted tour-skip" onClick={() => window.otium.tourAct('skip')}>
+          Skip
+        </button>
+      </>
+    )
   } else {
     header = (
       <>
@@ -250,6 +275,7 @@ export function App() {
             ref={moreRef}
             onEdit={() => goTo('edit')}
             onSettings={() => goTo('settings')}
+            onTour={() => window.otium.tourAct('begin')}
             onAbout={() => goTo('about')}
           />
         </div>
@@ -266,8 +292,8 @@ export function App() {
       <main className="scroll">
         <div className="content" ref={contentRef}>
           {/* Keyed by screen, so each change mounts the new screen and its slide plays. */}
-          <div key={view} className={`screen ${screenMove ? `is-moving-${screenMove}` : ''}`}>
-            {view === 'timers' && focus.active && (
+          <div key={touring ? 'tour' : view} className={`screen ${screenMove ? `is-moving-${screenMove}` : ''}`}>
+            {view === 'timers' && !touring && focus.active && (
               <div className="focus-strip" role="status">
                 <span>Timers are paused. They start fresh when focus ends.</span>
                 <button type="button" className="button primary" onClick={() => window.otium.endFocus()}>
@@ -276,12 +302,12 @@ export function App() {
               </div>
             )}
             {/* Focus already explains why timers are paused, so the away strip stays out of its way. */}
-            {view === 'timers' && !focus.active && away.waiting && (
+            {view === 'timers' && !touring && !focus.active && away.waiting && (
               <div className="focus-strip" role="status">
                 <span>Paused while you're away.</span>
               </div>
             )}
-            {view === 'timers' && !away.waiting && away.note !== 'none' && (
+            {view === 'timers' && !touring && !away.waiting && away.note !== 'none' && (
               <div className="focus-strip away-note" role="status">
                 <span>
                   {away.note === 'fresh'
@@ -309,6 +335,8 @@ export function App() {
                 <AppearanceSection value={appearance} onChange={changeAppearance} />
                 <p className="hint">Changes apply straight away.</p>
               </div>
+            ) : tour === null ? null : touring ? (
+              <TourSection tour={tour} />
             ) : timers === null ? null : timers.length === 0 ? (
               <div className="empty">
                 <p className="empty-title">All reminders are off</p>

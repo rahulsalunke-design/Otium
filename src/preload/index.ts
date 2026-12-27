@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC, type AwayState, type FocusState, type OtiumApi, type TimerSnapshot } from '@shared/types'
+import { IPC, type AwayState, type FocusState, type OtiumApi, type TimerSnapshot, type TourState } from '@shared/types'
 
 // Why: the panel gets this short list of named requests and nothing else. Even if something
 // went wrong in the page, it couldn't reach your files or the rest of the Mac.
@@ -36,6 +36,13 @@ const api: OtiumApi = {
     return () => ipcRenderer.removeListener(IPC.awayUpdate, handler)
   },
   answerAwayNote: (keepOn) => ipcRenderer.invoke(IPC.awayAnswer, keepOn),
+  getTour: () => ipcRenderer.invoke(IPC.tourGet),
+  tourAct: (action) => ipcRenderer.send(IPC.tourAct, action),
+  onTour: (listener) => {
+    const handler = (_e: unknown, tour: TourState) => listener(tour)
+    ipcRenderer.on(IPC.tourUpdate, handler)
+    return () => ipcRenderer.removeListener(IPC.tourUpdate, handler)
+  },
   closePet: () => ipcRenderer.send(IPC.closePet),
   previewPet: () => ipcRenderer.send(IPC.previewPet),
   quit: () => ipcRenderer.send(IPC.quit)

@@ -2,16 +2,18 @@
 // notifications, sounds, break screen, pet), so each feature can live in its own file and be
 // changed without touching the others.
 import { app } from 'electron'
+import { DEFAULT_SOUND } from '@shared/types'
 import { TimerEngine } from './timers'
 import { createTray, setGlass } from './tray'
-import { createNotifier, notifyFocusEnded } from './notifier'
+import { createNotifier, notifyFocusEnded, notifyPractice } from './notifier'
 import { registerIpc } from './ipc'
-import { getAppearance, getAwaySettings, getReminders } from './store'
+import { getAppearance, getAwaySettings, getReminders, getTourSeen, saveTourSeen } from './store'
 import { playSound } from './sounds'
 import { applyOpenAtLogin } from './login'
 import { setupBreakScreen } from './breakScreen'
 import { setupPet } from './petWindow'
 import { setupAway } from './away'
+import { Tour } from './tour'
 
 // Why: two copies would mean two menu bar icons and every reminder going off twice. Opening
 // Otium again just shows the panel of the copy that's running.
@@ -29,7 +31,7 @@ if (!app.requestSingleInstanceLock()) {
     // Why: the clocks are created first, because everything below listens to them.
     const engine = new TimerEngine()
     tray = createTray()
-    const { panel, showPanel } = tray
+    const { panel, showPanel, setCalling } = tray
 
     const notify = createNotifier({
       onSnooze: (id) => {
@@ -48,15 +50,39 @@ if (!app.requestSingleInstanceLock()) {
     setupBreakScreen(engine)
     setupPet(engine)
 
+    // Why: the tutorial's reminder behaves like a real one: same sound, a notification, and
+    // Snooze. The panel opens again too, so the next step is there even if you closed it.
+    const tour = new Tour()
+    let clearPractice = () => {}
+    tour.on('fired', () => {
+      playSound(DEFAULT_SOUND)
+      clearPractice = notifyPractice(() => tour.act('snooze'), showPanel)
+      showPanel()
+    })
+    tour.on('change', ({ step }) => {
+      setCalling(step === 0)
+      if (step !== 3) clearPractice()
+    })
+    tour.on('done', saveTourSeen)
+
     // Why: Glass is applied here, before the panel is first opened, so the saved look is there
     // from the start.
-    registerIpc(engine, panel, setupAway(engine, getAwaySettings()))
+    registerIpc(engine, panel, setupAway(engine, getAwaySettings()), tour)
     setGlass(panel, getAppearance().glass)
 
     // Switched-on reminders start on their own (a break app you have to remember
     // to start isn't much help), unless set to wait for ▶.
     engine.setReminders(getReminders(), { atLaunch: true })
     engine.begin()
+
+    // Why: a new install would otherwise look like nothing happened. The short wait lets the
+    // panel load and macOS place the icon, so the panel opens in the right spot.
+    if (!getTourSeen()) {
+      tour.begin()
+      const open = () => setTimeout(showPanel, 400)
+      if (panel.webContents.isLoading()) panel.webContents.once('did-finish-load', open)
+      else open()
+    }
 
     app.on('second-instance', showPanel)
     app.on('before-quit', () => engine.stop())

@@ -1,4 +1,4 @@
-import { SNOOZE_OFFER_MS, type TimerSnapshot } from '@shared/types'
+import { MAX_MINUTES, MIN_MINUTES, SNOOZE_OFFER_MS, type TimerSnapshot } from '@shared/types'
 
 // Why: each view shows time at the detail it needs. All the wording lives here so the same time
 // never reads two ways.
@@ -48,4 +48,13 @@ export function progressOf(t: TimerSnapshot): number {
 /** True for a little while after a reminder went off, while Snooze is offered. */
 export function recentlyFired(t: TimerSnapshot): boolean {
   return t.lastFiredAt !== null && Date.now() - t.lastFiredAt < SNOOZE_OFFER_MS
+}
+
+// Why: − and + move in steps of five, because people think in fives for this (20, 25,
+// 30). Any whole number can still be typed in Edit reminders.
+const STEP = 5
+/** The next time up or down on the five-minute grid (e.g. 47 → 50 or 45), within the allowed range. */
+export function stepMinutes(minutes: number, delta: number): number {
+  const next = delta > 0 ? Math.floor(minutes / STEP) * STEP + STEP : Math.ceil(minutes / STEP) * STEP - STEP
+  return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, next))
 }

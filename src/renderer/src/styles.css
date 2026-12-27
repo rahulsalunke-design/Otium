@@ -171,7 +171,7 @@ select:focus-visible {
 .content {
   padding-bottom: 12px;
   /* Tall enough for the Focus and … menus to open without being cut off when only one or two reminders are on. */
-  min-height: 144px;
+  min-height: 174px;
 }
 
 /* Buttons */
@@ -2378,4 +2378,149 @@ button.set-row:hover {
   display: block;
   font-size: 12px;
   color: var(--subtle);
+}
+
+/* Why: the tutorial uses the real rows and buttons, so nothing has to be learned twice. Only
+   the words around them are new. */
+/* First-run tutorial (… → How to use Otium). */
+.tour {
+  padding: 2px 4px 4px;
+}
+
+.tour-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* It only takes focus so the step is read out; it isn't something to press. */
+.tour-title:focus {
+  outline: none;
+}
+
+.tour-body {
+  margin: 4px 0 14px;
+  min-height: 36px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.tour .list {
+  margin: 0 -4px 14px;
+}
+
+/* While practising, the row stays one line: Snooze comes in the next step. */
+.tour-2 .lrow {
+  height: var(--row-h);
+}
+
+.tour-2 .lrow-detail,
+.tour-3 .lrow-actions {
+  display: none;
+}
+
+/* After it goes off, only Snooze is left to try. */
+.tour-3 .lrow {
+  height: calc(var(--row-h) + var(--row-grow));
+}
+
+.tour-time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--row-h);
+  padding: 0 10px;
+}
+
+.tour-time-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  color: var(--accent);
+}
+
+.tour-time-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.tour-time-value {
+  min-width: 56px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tour-time-value .stepper-unit {
+  padding: 0;
+}
+
+.tour .stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tour-tips {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.tour-tips li {
+  display: flex;
+  gap: 10px;
+  padding: 5px 0;
+  color: var(--muted);
+}
+
+.tour-tips svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.tour-tips b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+
+.tour-now {
+  margin: 0;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.tour-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--control-border);
+  opacity: 0.45;
+}
+
+.tour-dots .is-on {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.tour-skip {
+  margin: 0;
+}
+
+/* The first four steps have no menus, so they need no spare room below. */
+.content:has(.tour:not(.tour-4)) {
+  min-height: 0;
 }

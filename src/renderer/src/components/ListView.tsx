@@ -52,7 +52,8 @@ function detailLine(t: TimerSnapshot): string {
   return `${prefix}every ${minutes} min${cooldown}`
 }
 
-function ListRow({
+/** One reminder's row. The tutorial uses it too. */
+export function ListRow({
   timer: t,
   index,
   onAction

@@ -1,7 +1,17 @@
 import { BrowserWindow, app, ipcMain } from 'electron'
-import { IPC, MAX_FOCUS_MINUTES, SOUND_IDS, type AwayState, type SoundId, type TimerAction } from '@shared/types'
+import {
+  IPC,
+  MAX_FOCUS_MINUTES,
+  SOUND_IDS,
+  TOUR_ACTIONS,
+  type AwayState,
+  type SoundId,
+  type TimerAction,
+  type TourAction
+} from '@shared/types'
 import type { TimerEngine } from './timers'
 import type { AwayWatcher } from './awayWatcher'
+import type { Tour } from './tour'
 import {
   getAppearance,
   getAwayNoteSeen,
@@ -25,7 +35,7 @@ const MAX_PANEL_HEIGHT = 640
 // itself. It asks here, and bad values are dropped before they can break a countdown or the
 // settings file.
 /** Answers requests from the panel. Everything arriving here is checked first. */
-export function registerIpc(engine: TimerEngine, panel: BrowserWindow, away: AwayWatcher): void {
+export function registerIpc(engine: TimerEngine, panel: BrowserWindow, away: AwayWatcher, tour: Tour): void {
   ipcMain.handle(IPC.getTimers, () => engine.snapshot())
 
   ipcMain.handle(IPC.timerAction, (_e, id: unknown, action: unknown) => {
@@ -88,6 +98,15 @@ export function registerIpc(engine: TimerEngine, panel: BrowserWindow, away: Awa
     if (keepOn === false) applyAway({ ...getAwaySettings(), enabled: false })
     sendAway()
   })
+
+  ipcMain.handle(IPC.tourGet, () => tour.state())
+  ipcMain.on(IPC.tourAct, (_e, action: unknown) => {
+    if (TOUR_ACTIONS.includes(action as TourAction)) tour.act(action as TourAction)
+  })
+  const sendTour = () => {
+    if (!panel.webContents.isDestroyed()) panel.webContents.send(IPC.tourUpdate, tour.state())
+  }
+  tour.on('change', sendTour)
 
   // Why: you hear a sound as you pick it, before you live with it all day.
   ipcMain.on(IPC.previewSound, (_e, sound: unknown) => {

@@ -15,6 +15,7 @@ import {
 import { PlayIcon, PlusIcon } from './Icons'
 import { ReminderIcon } from './ReminderIcon'
 import { radioKeyDown } from '../lib/radioKeys'
+import { stepMinutes } from '../lib/time'
 
 // Why: while typing "45" the box is briefly empty or just "4". Keeping the raw text stops the
 // field from correcting you mid-word.
@@ -23,8 +24,6 @@ interface Draft extends Omit<Reminder, 'minutes'> {
   minutes: string
 }
 
-// Why: people think in fives for this (20, 25, 30). Any whole number can still be typed.
-const STEP = 5
 /** Typing (a name or an interval) saves once you pause for this long. */
 const TYPING_SAVE_MS = 600
 /** How long Undo stays up. Hovering or focusing it holds it open. */
@@ -188,9 +187,7 @@ export function ReminderEditor() {
   const step = (d: Draft, delta: number) => {
     const n = Number(d.minutes)
     const base = Number.isFinite(n) ? n : 30
-    // Snap to the step grid (e.g. 47 → 50 or 45), within the allowed range.
-    const next = delta > 0 ? Math.floor(base / STEP) * STEP + STEP : Math.ceil(base / STEP) * STEP - STEP
-    update(d.id, { minutes: String(Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, next))) })
+    update(d.id, { minutes: String(stepMinutes(base, delta)) })
   }
 
   // Why: a new reminder opens straight away with the cursor in its name, because the name is

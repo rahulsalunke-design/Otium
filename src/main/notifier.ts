@@ -60,3 +60,20 @@ export function notifyFocusEnded(onClick: () => void): void {
   n.on('click', onClick)
   n.show()
 }
+
+// Why: the tutorial shows a real notification, so people know what to look for. It's also when
+// macOS asks whether Otium may send them, which makes sense at that moment.
+/** The tutorial's practice reminder. Returns a way to clear it. */
+export function notifyPractice(onSnooze: () => void, onClick: () => void): () => void {
+  if (!Notification.isSupported()) return () => {}
+  const n = new Notification({
+    title: 'Practice reminder',
+    body: 'This is how Otium nudges you.',
+    silent: true,
+    actions: [{ type: 'button', text: `Snooze ${SNOOZE_MINUTES} min` }]
+  })
+  n.on('action', onSnooze)
+  n.on('click', onClick)
+  n.show()
+  return () => n.close()
+}
