@@ -20,6 +20,7 @@ export function createTray(): {
   panel: BrowserWindow
   showPanel: () => void
   setCalling: (on: boolean) => void
+  setStayOpen: (on: boolean) => void
 } {
   const panel = new BrowserWindow({
     width: PANEL_WIDTH,
@@ -73,8 +74,14 @@ export function createTray(): {
   // Clicking the icon while the panel is open first blurs (hides) the panel,
   // then fires the click. Remember when we hid so that click doesn't reopen it.
   let hiddenAt = 0
+  // Why: right after installing, another window often comes to the front. The very first welcome
+  // must not vanish before it has been seen, so it waits for an answer.
+  let stayOpen = false
+  const setStayOpen = (on: boolean) => {
+    stayOpen = on
+  }
   panel.on('blur', () => {
-    if (!panel.webContents.isDevToolsOpened()) {
+    if (!stayOpen && !panel.webContents.isDevToolsOpened()) {
       panel.hide()
       hiddenAt = Date.now()
     }
@@ -144,7 +151,7 @@ export function createTray(): {
     }, 700)
   }
 
-  return { tray, panel, showPanel, setCalling }
+  return { tray, panel, showPanel, setCalling, setStayOpen }
 }
 
 /** The same menu bar icon, more see-through. */

@@ -31,7 +31,7 @@ if (!app.requestSingleInstanceLock()) {
     // Why: the clocks are created first, because everything below listens to them.
     const engine = new TimerEngine()
     tray = createTray()
-    const { panel, showPanel, setCalling } = tray
+    const { panel, showPanel, setCalling, setStayOpen } = tray
 
     const notify = createNotifier({
       onSnooze: (id) => {
@@ -61,6 +61,7 @@ if (!app.requestSingleInstanceLock()) {
     })
     tour.on('change', ({ step }) => {
       setCalling(step === 0)
+      if (step !== 0) setStayOpen(false)
       if (step !== 3) clearPractice()
     })
     tour.on('done', saveTourSeen)
@@ -79,6 +80,7 @@ if (!app.requestSingleInstanceLock()) {
     // panel load and macOS place the icon, so the panel opens in the right spot.
     if (!getTourSeen()) {
       tour.begin()
+      setStayOpen(true)
       const open = () => setTimeout(showPanel, 400)
       if (panel.webContents.isLoading()) panel.webContents.once('did-finish-load', open)
       else open()

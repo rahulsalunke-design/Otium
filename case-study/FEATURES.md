@@ -16,6 +16,8 @@ Short version of the whole story: Otium started as three fixed timers. Then it b
 | **v1.0** | 24 Nov 2026 | [1 First build](#1-first-build-called-pause) · [2 A new name](#2-a-new-name-otium) · [3 Custom reminders](#3-custom-reminders) · [4 Reminder sounds](#4-reminder-sounds) · [5 Quit in the header](#5-quit-in-the-header) · [6 Icons and Glance view](#6-icons-and-glance-view) · [7 Compact list view](#7-compact-list-view) · [8 Themes](#8-themes) · [9 Split editing](#9-split-editing) · [10 Reset button](#10-reset-button) · [11 Instant editing](#11-instant-editing) · [12 Start when Otium opens](#12-start-when-otium-opens) |
 | **v2.0** | 12 Dec 2026 | [13 Accessibility pass](#13-accessibility-pass) · [14 Cooldown](#14-cooldown) · [15 A break that looks like rest](#15-a-break-that-looks-like-rest) · [16 Full-screen break](#16-full-screen-break) · [17 Break pets](#17-break-pets) · [18 Focus mode](#18-focus-mode) |
 | **v2.1** | 16 Dec 2026 | [19 A quieter header](#19-a-quieter-header) |
+| **v2.3** | 25 Dec 2026 | [20 About Otium](#20-about-otium) |
+| **v2.4** | 27 Dec 2026 | [21 Settings, and pausing when you're away](#21-settings-and-pausing-when-youre-away) · [22 First-run tutorial](#22-first-run-tutorial) |
 
 The accessibility pass (28 Nov) came after the v1.0 tag, so it belongs to v2.0.
 
@@ -251,6 +253,32 @@ The accessibility pass (28 Nov) came after the v1.0 tag, so it belongs to v2.0.
 **The solution.** **About Otium** in the … menu opens a short screen: the name, one line about the app, the version, when it was released and who made it. It needs no internet.
 
 **Why it works.** The menu stays short, and when someone reports a problem I can ask them to read me the version.
+
+---
+
+# Version 2.4
+
+## 21. Settings, and pausing when you're away
+`v2.4` · 27 Dec 2026 · [`21-settings-and-away`](screenshots/21-settings-and-away)
+
+**The problem.** Countdowns kept running when nobody was at the desk. A reminder that goes off to an empty chair is only noise, and you come back to a countdown that ran without you.
+
+**The solution.** After 3 quiet minutes, or as soon as the screen locks or the Mac sleeps, every countdown waits and carries on when you're back. After 15 minutes away they start fresh, since that was a break. Videos and calls count as being here. The first time it happens, Otium says so and lets you turn it off. It's a choice about the whole app, so it lives on a new **Settings** screen, and Appearance moved in there too.
+
+**Why it works.** Otium follows your day without being told, and explains itself once so it never looks broken.
+
+**Not yet.** Otium can't see you. A long read without scrolling looks like being away, so the wait can be made longer or switched off.
+
+## 22. First-run tutorial
+`v2.4` · 27 Dec 2026 · [`22-first-run-tutorial`](screenshots/22-first-run-tutorial)
+
+**The problem.** Otium used to open in silence: one small icon in the menu bar, and the first nudge 20 minutes away. Someone new couldn't tell what it did, or even that it was running.
+
+**What I considered.** Setting the real Stand up timer to 1 minute (but replaying would disturb a real countdown), a drawn demo (but nobody would meet the real notification), or a separate practice reminder. I also didn't want it to depend on a web page. I clicked through a [prototype](onboarding-exploration/prototype-first-run.html) of every step before building it.
+
+**The solution.** Five short steps inside the panel: find the icon, set a practice reminder to 1 minute, pause and play it, see it go off for real, then choose your own Stand up time. You can skip it, or replay it from **How to use Otium** in the **…** menu. People who already use Otium don't see it by themselves.
+
+**Why it works.** People learn it by doing it, on the same rows and buttons they'll use every day, and finish with Otium already set up for them.
 
 ---
 
