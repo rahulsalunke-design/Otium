@@ -77,6 +77,7 @@ export class Tour extends EventEmitter<TourEvents> {
     if (action === 'begin') return this.begin()
     if (this.step === null) return
     if (action === 'skip') return this.finish()
+    if (action === 'back') return this.back()
 
     if (this.step === 0 && action === 'next') this.goTo(1)
     else if (this.step === 1) this.setTime(action)
@@ -88,6 +89,18 @@ export class Tour extends EventEmitter<TourEvents> {
         this.changed()
       }
     } else if (this.step === TOUR_LAST_STEP && action === 'next') this.finish()
+  }
+
+  // Why: it's easy to press Next before you've read the step. Going back from "it went off"
+  // starts a fresh practice minute, since there is nothing left to count.
+  private back(): void {
+    if (this.step === null || this.step === 0) return
+    if (this.step === 3) {
+      this.tried = false
+      return this.startClock()
+    }
+    if (this.step === 2) this.dropClock()
+    this.goTo(this.step - 1)
   }
 
   private setTime(action: TourAction): void {
@@ -108,6 +121,8 @@ export class Tour extends EventEmitter<TourEvents> {
 
   private startClock(): void {
     this.dropClock()
+    this.rang = null
+    this.snoozed = false
     this.clock = new TimerEngine(this.now)
     this.clock.setReminders([PRACTICE])
     this.clock.on('change', () => this.changed())

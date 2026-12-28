@@ -2498,6 +2498,13 @@ button.set-row:hover {
   margin: 0;
 }
 
+/* Back sits beside the main button, quieter than it. */
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .tour-dots {
   display: flex;
   gap: 5px;

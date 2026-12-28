@@ -106,7 +106,14 @@ export function TourSection({ tour }: { tour: TourState }) {
             <i key={i} className={i === step ? 'is-on' : ''} />
           ))}
         </span>
-        {action}
+        <span className="tour-actions">
+          {step !== 0 && (
+            <button type="button" className="button" onClick={() => act('back')}>
+              Back
+            </button>
+          )}
+          {action}
+        </span>
       </div>
     </section>
   )

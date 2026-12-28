@@ -2,6 +2,10 @@
 
 Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
+## Unreleased
+
+- **Back in the tutorial.** Every step after the welcome has a **Back** button, so you can re-read a step you passed too quickly.
+
 ## v2.4 (27 December 2026)
 
 - **First-run tutorial.** A new install opens the panel by itself and shows Otium in five short steps: find the icon, set a practice reminder to 1 minute, pause and play it, see it go off, then choose your own Stand up time. The practice reminder has its own clock, so your real ones aren't touched. Skip it any time, or replay it from **How to use Otium** in the **…** menu. People updating from an older version don't see it by themselves.

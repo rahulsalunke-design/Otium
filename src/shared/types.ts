@@ -230,7 +230,7 @@ export interface AwayState {
 // Why: Otium opens as a small icon and stays quiet for 20 minutes, so new people can't tell
 // what it does. The tutorial lets them try it in about a minute.
 /** Everything the tutorial's buttons can ask for. */
-export const TOUR_ACTIONS = ['begin', 'next', 'skip', 'fewer', 'more', 'pause', 'play', 'reset', 'fire', 'snooze'] as const
+export const TOUR_ACTIONS = ['begin', 'next', 'back', 'skip', 'fewer', 'more', 'pause', 'play', 'reset', 'fire', 'snooze'] as const
 export type TourAction = (typeof TOUR_ACTIONS)[number]
 export const TOUR_LAST_STEP = 4
 /** The practice reminder starts here, so there's something to change. */

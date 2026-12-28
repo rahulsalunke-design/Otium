@@ -14,7 +14,7 @@
 4. **It goes off.** Real sound and notification; the panel opens again if it was closed.
 5. **Make it yours.** The real Stand up time (left out if Stand up is off), Focus and the … menu.
 
-Skipping or finishing counts as seen. Quitting halfway doesn't, so it starts again next time. Replay: … → How to use Otium.
+Every step after the welcome has a secondary **Back** button; going back from step 4 starts a fresh practice minute. Skipping or finishing counts as seen. Quitting halfway doesn't, so it starts again next time. Replay: … → How to use Otium.
 
 ## Approaches considered
 
