@@ -2382,7 +2382,7 @@ button.set-row:hover {
 
 /* Why: the tutorial uses the real rows and buttons, so nothing has to be learned twice. Only
    the words around them are new. */
-/* First-run tutorial (… → How to use Otium). */
+/* First-run tutorial (… → How to use). */
 .tour {
   padding: 2px 4px 4px;
 }

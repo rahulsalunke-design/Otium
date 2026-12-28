@@ -4,6 +4,7 @@ Each version is a tag on GitHub (and a GitHub Release). The newest is first. For
 
 ## Unreleased
 
+- **Shorter menu names.** **How to use Otium** and **About Otium** in the **…** menu are now **How to use** and **About**.
 - **Back in the tutorial.** Every step after the welcome has a **Back** button, so you can re-read a step you passed too quickly.
 
 ## v2.4 (27 December 2026)

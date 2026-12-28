@@ -13,7 +13,7 @@ interface Props {
 // often they're used keeps rare things one calm click away instead of on show all day.
 /**
  * The "…" button in the header. It holds the things you use less often:
- * Edit reminders, Settings, How to use Otium, About and Quit. The button is forwarded so focus can
+ * Edit reminders, Settings, How to use, About and Quit. The button is forwarded so focus can
  * come back to it after you return from one of those screens.
  */
 export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({ onEdit, onSettings, onTour, onAbout }, ref) {
@@ -95,11 +95,11 @@ export const MoreMenu = forwardRef<HTMLButtonElement, Props>(function MoreMenu({
           </button>
           <button type="button" role="menuitem" className="more-item" onClick={choose(onTour)}>
             <CircleQuestionMark size={14} strokeWidth={1.75} aria-hidden="true" />
-            How to use Otium
+            How to use
           </button>
           <button type="button" role="menuitem" className="more-item" onClick={choose(onAbout)}>
             <Info size={14} strokeWidth={1.75} aria-hidden="true" />
-            About Otium
+            About
           </button>
           <div className="more-sep" role="separator" />
           <button type="button" role="menuitem" className="more-item" onClick={choose(() => window.otium.quit())}>
