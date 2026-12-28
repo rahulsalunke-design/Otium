@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Ellipsis, Moon } from 'lucide-react'
 import {
   DEFAULT_ICON,
   MAX_MINUTES,
@@ -17,7 +16,7 @@ const act = window.otium.tourAct
 
 // Why: people learn a tool by using it, so every step has one thing to do, on the same rows and
 // buttons they'll use later.
-/** The first-run tutorial: five short steps inside the panel. */
+/** The first-run tutorial's steps that sit inside the panel (the spotlight steps are in TourSpotlight). */
 export function TourSection({ tour }: { tour: TourState }) {
   const { step, minutes, timer, tried, snoozed } = tour
   const running = timer?.status === 'running'
@@ -81,7 +80,7 @@ export function TourSection({ tour }: { tour: TourState }) {
     title = 'Now make it yours'
     body = ''
     middle = <MakeItYours />
-    action = <Primary label="Start using Otium" />
+    action = <Primary label="Next" />
   }
 
   // Why: each step replaces the button you just pressed. Moving to the title keeps keyboard
@@ -101,11 +100,7 @@ export function TourSection({ tour }: { tour: TourState }) {
       )}
       {middle}
       <div className="tour-foot">
-        <span className="tour-dots" role="img" aria-label={`Step ${(step ?? 0) + 1} of ${TOUR_LAST_STEP + 1}`}>
-          {Array.from({ length: TOUR_LAST_STEP + 1 }, (_, i) => (
-            <i key={i} className={i === step ? 'is-on' : ''} />
-          ))}
-        </span>
+        <TourDots step={step ?? 0} />
         <span className="tour-actions">
           {step !== 0 && (
             <button type="button" className="button" onClick={() => act('back')}>
@@ -116,6 +111,16 @@ export function TourSection({ tour }: { tour: TourState }) {
         </span>
       </div>
     </section>
+  )
+}
+
+export function TourDots({ step }: { step: number }) {
+  return (
+    <span className="tour-dots" role="img" aria-label={`Step ${step + 1} of ${TOUR_LAST_STEP + 1}`}>
+      {Array.from({ length: TOUR_LAST_STEP + 1 }, (_, i) => (
+        <i key={i} className={i === step ? 'is-on' : ''} />
+      ))}
+    </span>
   )
 }
 
@@ -170,6 +175,7 @@ function MakeItYours() {
   if (!reminders) return null
 
   const stand = reminders.find((r) => r.id === 'stand' && r.enabled)
+  if (!stand) return <p className="tour-body">Stand up is off. You can switch it on in Edit reminders.</p>
   const change = (delta: number) => {
     const next = reminders.map((r) => (r.id === 'stand' ? { ...r, minutes: stepMinutes(r.minutes, delta) } : r))
     setReminders(next)
@@ -178,26 +184,8 @@ function MakeItYours() {
 
   return (
     <>
-      {stand && (
-        <>
-          <p className="tour-body">How often should Otium nudge you to stand up?</p>
-          <TimeRow icon={stand.icon} name={stand.label} minutes={stand.minutes} onStep={change} />
-        </>
-      )}
-      <ul className="tour-tips">
-        <li>
-          <Moon size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span>
-            <b>Focus</b> pauses everything, for a meeting or deep work.
-          </span>
-        </li>
-        <li>
-          <Ellipsis size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span>
-            <b>The … menu</b> has your other reminders, settings and this tutorial.
-          </span>
-        </li>
-      </ul>
+      <p className="tour-body">How often should Otium nudge you to stand up?</p>
+      <TimeRow icon={stand.icon} name={stand.label} minutes={stand.minutes} onStep={change} />
     </>
   )
 }

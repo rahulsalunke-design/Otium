@@ -4,6 +4,7 @@ Each version is a tag on GitHub (and a GitHub Release). The newest is first. For
 
 ## Unreleased
 
+- **Spotlight in the tutorial.** Focus and the **…** menu are now shown by dimming the panel and highlighting the real button, one step each. The tutorial has seven short steps.
 - **Shorter menu names.** **How to use Otium** and **About Otium** in the **…** menu are now **How to use** and **About**.
 - **Back in the tutorial.** Every step after the welcome has a **Back** button, so you can re-read a step you passed too quickly.
 

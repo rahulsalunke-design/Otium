@@ -103,6 +103,7 @@ select:focus-visible {
 
 /* Layout: the header stays put; the middle scrolls when there are many reminders. */
 .panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -2463,30 +2464,6 @@ button.set-row:hover {
   cursor: default;
 }
 
-.tour-tips {
-  list-style: none;
-  margin: 0 0 14px;
-  padding: 0;
-}
-
-.tour-tips li {
-  display: flex;
-  gap: 10px;
-  padding: 5px 0;
-  color: var(--muted);
-}
-
-.tour-tips svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--accent);
-}
-
-.tour-tips b {
-  color: var(--text);
-  font-weight: 600;
-}
-
 .tour-foot {
   display: flex;
   align-items: center;
@@ -2496,6 +2473,62 @@ button.set-row:hover {
 
 .tour-now {
   margin: 0;
+}
+
+/* The spotlight: a ring around one real button, whose very large shadow dims the rest. */
+.spot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+}
+
+.spot-hole {
+  position: absolute;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 999px rgba(0, 0, 0, 0.55);
+  transition: all 0.28s ease;
+}
+
+.spot-mark {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* Points up at the button. */
+.spot-arrow {
+  position: absolute;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+
+.spot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.spot-mark .tour-body {
+  margin-bottom: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot-hole {
+    transition: none;
+  }
 }
 
 /* Back sits beside the main button, quieter than it. */

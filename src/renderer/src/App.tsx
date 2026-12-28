@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LayoutGrid, List } from 'lucide-react'
-import { DEFAULT_APPEARANCE, TOUR_LAST_STEP, themeForTime, type Appearance, type PanelView } from '@shared/types'
+import { DEFAULT_APPEARANCE, TOUR_FOCUS_STEP, TOUR_YOURS_STEP, themeForTime, type Appearance, type PanelView } from '@shared/types'
 import { useTimers } from './hooks/useTimers'
 import { ListView } from './components/ListView'
 import { GlanceView } from './components/GlanceView'
@@ -11,6 +11,7 @@ import { MoreMenu } from './components/MoreMenu'
 import { AboutSection } from './components/AboutSection'
 import { SettingsSection } from './components/SettingsSection'
 import { TourSection } from './components/TourSection'
+import { TourSpotlight } from './components/TourSpotlight'
 import { useFocus } from './hooks/useFocus'
 import { useAway } from './hooks/useAway'
 import { useTour } from './hooks/useTour'
@@ -144,6 +145,8 @@ export function App() {
   // real one, so its menus can be tried (and Back returns to the tutorial).
   const tourStep = view === 'timers' ? (tour?.step ?? null) : null
   const touring = tourStep !== null
+  // The last steps point at the real header buttons, with the timers behind.
+  const spotlight = tourStep !== null && tourStep >= TOUR_FOCUS_STEP
 
   // When the tutorial ends, its button is gone, so focus goes to the … button, where the
   // tutorial can be found again.
@@ -255,7 +258,7 @@ export function App() {
     header = backHeader('Appearance')
   } else if (view === 'about') {
     header = backHeader('About')
-  } else if (touring && tourStep < TOUR_LAST_STEP) {
+  } else if (touring && tourStep < TOUR_YOURS_STEP) {
     header = (
       <>
         <h1 className="wordmark">Otium</h1>
@@ -285,11 +288,11 @@ export function App() {
 
   return (
     <div className="panel">
-      <header className={`header ${screenMove ? `is-moving-${screenMove}` : ''}`} ref={headerRef}>
+      <header className={`header ${screenMove ? `is-moving-${screenMove}` : ''}`} ref={headerRef} inert={spotlight}>
         {header}
       </header>
 
-      <main className="scroll">
+      <main className="scroll" inert={spotlight}>
         <div className="content" ref={contentRef}>
           {/* Keyed by screen, so each change mounts the new screen and its slide plays. */}
           <div key={touring ? 'tour' : view} className={`screen ${screenMove ? `is-moving-${screenMove}` : ''}`}>
@@ -335,7 +338,7 @@ export function App() {
                 <AppearanceSection value={appearance} onChange={changeAppearance} />
                 <p className="hint">Changes apply straight away.</p>
               </div>
-            ) : tour === null ? null : touring ? (
+            ) : tour === null ? null : touring && !spotlight ? (
               <TourSection tour={tour} />
             ) : timers === null ? null : timers.length === 0 ? (
               <div className="empty">
@@ -361,6 +364,7 @@ export function App() {
           </div>
         </div>
       </main>
+      {spotlight && <TourSpotlight step={tourStep!} />}
     </div>
   )
 }

@@ -4,6 +4,7 @@ import {
   DEFAULT_SOUND,
   TOUR_LAST_STEP,
   TOUR_START_MINUTES,
+  TOUR_YOURS_STEP,
   type Reminder,
   type TimerSnapshot,
   type TourAction,
@@ -83,12 +84,15 @@ export class Tour extends EventEmitter<TourEvents> {
     else if (this.step === 1) this.setTime(action)
     else if (this.step === 2) this.practise(action)
     else if (this.step === 3) {
-      if (action === 'next') this.goTo(TOUR_LAST_STEP)
+      if (action === 'next') this.goTo(TOUR_YOURS_STEP)
       else if (action === 'snooze') {
         this.snoozed = true
         this.changed()
       }
-    } else if (this.step === TOUR_LAST_STEP && action === 'next') this.finish()
+    } else if (action === 'next') {
+      if (this.step === TOUR_LAST_STEP) this.finish()
+      else this.goTo(this.step + 1)
+    }
   }
 
   // Why: it's easy to press Next before you've read the step. Going back from "it went off"

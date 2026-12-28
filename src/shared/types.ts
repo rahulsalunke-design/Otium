@@ -232,7 +232,11 @@ export interface AwayState {
 /** Everything the tutorial's buttons can ask for. */
 export const TOUR_ACTIONS = ['begin', 'next', 'back', 'skip', 'fewer', 'more', 'pause', 'play', 'reset', 'fire', 'snooze'] as const
 export type TourAction = (typeof TOUR_ACTIONS)[number]
-export const TOUR_LAST_STEP = 4
+/** The step where you set your Stand up time. From here on the panel's real header shows. */
+export const TOUR_YOURS_STEP = 4
+/** After it, two steps put a spotlight on a real button. */
+export const TOUR_FOCUS_STEP = 5
+export const TOUR_LAST_STEP = 6
 /** The practice reminder starts here, so there's something to change. */
 export const TOUR_START_MINUTES = 5
 
