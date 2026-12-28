@@ -277,6 +277,8 @@ export const IPC = {
   awayGet: 'away:get',
   awayUpdate: 'away:update',
   awayAnswer: 'away:answer',
+  loginGet: 'login:get',
+  loginSet: 'login:set',
   tourGet: 'tour:get',
   tourAct: 'tour:act',
   tourUpdate: 'tour:update',
@@ -311,6 +313,8 @@ export interface OtiumApi {
   onAway(listener: (away: AwayState) => void): () => void
   /** Answers the first-time note: keep pausing when away, or turn it off. */
   answerAwayNote(keepOn: boolean): Promise<void>
+  getOpenAtLogin(): Promise<boolean>
+  setOpenAtLogin(on: boolean): void
   getTour(): Promise<TourState>
   /** Presses one of the tutorial's buttons ('begin' starts or replays it). */
   tourAct(action: TourAction): void

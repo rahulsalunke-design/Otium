@@ -16,6 +16,7 @@ import {
   getAppearance,
   getAwayNoteSeen,
   getAwaySettings,
+  getOpenAtLogin,
   getReminders,
   saveAppearance,
   saveAwayNoteSeen,
@@ -23,6 +24,7 @@ import {
   saveReminders
 } from './store'
 import { setGlass } from './tray'
+import { setOpenAtLogin } from './login'
 import { playSound } from './sounds'
 
 // Why: the panel can only ask for these four things. Anything else is ignored.
@@ -54,6 +56,11 @@ export function registerIpc(engine: TimerEngine, panel: BrowserWindow, away: Awa
   ipcMain.handle(IPC.focusEnd, () => engine.endFocus())
 
   ipcMain.handle(IPC.getReminders, () => getReminders())
+
+  ipcMain.handle(IPC.loginGet, () => getOpenAtLogin())
+  ipcMain.on(IPC.loginSet, (_e, on: unknown) => {
+    if (typeof on === 'boolean') setOpenAtLogin(on)
+  })
 
   // Why: editing has no Done button, so every change is saved and handed to the running clocks
   // in one step. The cleaned list goes back to the panel so both sides agree.

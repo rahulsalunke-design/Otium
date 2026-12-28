@@ -87,6 +87,8 @@ if (!app.requestSingleInstanceLock()) {
     }
 
     app.on('second-instance', showPanel)
+    // Why: opening Otium again from Applications is the way in if the menu bar icon is hidden.
+    app.on('activate', showPanel)
     app.on('before-quit', () => engine.stop())
   })
 

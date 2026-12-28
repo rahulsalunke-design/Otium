@@ -63,7 +63,7 @@ If now isn't a good moment, **Snooze 5 min** (in the notification, or on the tim
 
 **Keyboard and VoiceOver.** Everything in the panel works without a mouse: Tab moves between controls (with a clear ring showing where you are), the arrow keys move between options in the List/Glance switch, the themes and the icons, and focus follows you when you open a screen, go back or delete a reminder. Undo stays for 10 seconds (longer while you hover or focus it), is read out by VoiceOver, and **⌘Z** works too.
 
-Otium lives only in the menu bar: no dock icon. Click the icon to open the panel, and click anywhere else to close it. To quit, choose **Quit Otium** in the **…** menu, or right-click the menu bar icon. Right-click the icon also has **Open at Login** (on by default), so Otium starts whenever you log in to your Mac.
+Otium lives only in the menu bar: no dock icon. Click the icon to open the panel, and click anywhere else to close it. To quit, choose **Quit Otium** in the **…** menu, or right-click the menu bar icon. The tutorial asks whether Otium should start when you log in, and you can change that any time with **Open at Login** (right-click the icon). If the icon is hidden, open Otium again from Applications to show the panel.
 
 ## Install
 

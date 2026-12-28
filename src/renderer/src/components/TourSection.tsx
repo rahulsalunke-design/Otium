@@ -79,7 +79,12 @@ export function TourSection({ tour }: { tour: TourState }) {
   } else {
     title = 'Now make it yours'
     body = ''
-    middle = <MakeItYours />
+    middle = (
+      <>
+        <MakeItYours />
+        <OpenAtLogin />
+      </>
+    )
     action = <Primary label="Next" />
   }
 
@@ -187,5 +192,37 @@ function MakeItYours() {
       <p className="tour-body">How often should Otium nudge you to stand up?</p>
       <TimeRow icon={stand.icon} name={stand.label} minutes={stand.minutes} onStep={change} />
     </>
+  )
+}
+
+// Why: a reminder app is only useful if it's running, but starting with the Mac is your call.
+// So it's a switch you turn on, not something that just happens.
+function OpenAtLogin() {
+  const [on, setOn] = useState<boolean | null>(null)
+  useEffect(() => {
+    window.otium.getOpenAtLogin().then(setOn)
+  }, [])
+  if (on === null) return null
+
+  return (
+    <div className="list tour-login">
+      <label className="set-row">
+        <span className="set-text">
+          Open when you log in
+          <span className="set-hint">So your reminders are always on</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="switch"
+          aria-label="Open when you log in"
+          checked={on}
+          onChange={(e) => {
+            setOn(e.target.checked)
+            window.otium.setOpenAtLogin(e.target.checked)
+          }}
+        />
+      </label>
+    </div>
   )
 }

@@ -12,7 +12,7 @@
 2. **Change a timer.** A practice reminder at 5 min; Start turns on at 1.
 3. **Watch it count.** A real minute, with pause and play, or "Show me now".
 4. **It goes off.** Real sound and notification; the panel opens again if it was closed.
-5. **Make it yours.** The real Stand up time (a short line instead if Stand up is off).
+5. **Make it yours.** The real Stand up time (a short line instead if Stand up is off), and an **Open when you log in** switch, off for new installs.
 6. **Focus** and 7. **the … menu.** A spotlight on the real button, one per step (mockup: `prototype-spotlight.html`). Nothing underneath can be clicked.
 
 Every step after the welcome has a secondary **Back** button; going back from step 4 starts a fresh practice minute. Skipping or finishing counts as seen. Quitting halfway doesn't, so it starts again next time. Replay: … → How to use Otium.

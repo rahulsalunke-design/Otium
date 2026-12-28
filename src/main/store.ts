@@ -51,7 +51,12 @@ const newInstall = !existsSync(join(app.getPath('userData'), 'config.json'))
 const store = new Store<Settings>({
   defaults: { reminders: BUILT_IN_REMINDERS, appearance: DEFAULT_APPEARANCE, away: DEFAULT_AWAY, awayNoteSeen: false, openAtLogin: true }
 })
-if (newInstall) store.set('tourSeen', false)
+if (newInstall) {
+  store.set('tourSeen', false)
+  // Why: starting at login should be your choice, so new installs are asked in the tutorial.
+  // People who already have Otium keep what they had.
+  store.set('openAtLogin', false)
+}
 
 // Why: ids are also used in window addresses (#break=…, #pet=…), so only plain letters, numbers
 // and dashes are allowed.

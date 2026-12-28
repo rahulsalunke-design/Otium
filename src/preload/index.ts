@@ -36,6 +36,8 @@ const api: OtiumApi = {
     return () => ipcRenderer.removeListener(IPC.awayUpdate, handler)
   },
   answerAwayNote: (keepOn) => ipcRenderer.invoke(IPC.awayAnswer, keepOn),
+  getOpenAtLogin: () => ipcRenderer.invoke(IPC.loginGet),
+  setOpenAtLogin: (on) => ipcRenderer.send(IPC.loginSet, on),
   getTour: () => ipcRenderer.invoke(IPC.tourGet),
   tourAct: (action) => ipcRenderer.send(IPC.tourAct, action),
   onTour: (listener) => {

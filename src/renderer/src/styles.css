@@ -743,8 +743,8 @@ select:focus-visible {
 }
 
 .glance-snooze {
-  margin: 0;
-  line-height: 16px;
+  margin: -2px 0;
+  line-height: 20px;
 }
 
 /* Settings → Appearance */
@@ -1292,6 +1292,9 @@ select:focus-visible {
   font-size: 11px;
   color: var(--subtle);
   white-space: nowrap;
+  /* Why: Snooze needs a 20px target (Apple's minimum). The pull above and below keeps the row
+     the height it was. */
+  margin: -2px 0;
   max-height: 0;
   opacity: 0;
   overflow: hidden;
@@ -1301,7 +1304,7 @@ select:focus-visible {
 .lrow:hover .lrow-detail,
 .lrow:focus-within .lrow-detail,
 .lrow.is-offered .lrow-detail {
-  max-height: 16px;
+  max-height: 20px;
   opacity: 1;
 }
 
@@ -1314,6 +1317,7 @@ select:focus-visible {
 
 .lrow-snooze {
   flex: none;
+  line-height: 20px;
   font-size: 11px;
   font-weight: 600;
   color: var(--accent-ink);
@@ -2379,6 +2383,11 @@ button.set-row:hover {
   display: block;
   font-size: 12px;
   color: var(--subtle);
+}
+
+/* The Open at Login choice, under the Stand up time. */
+.tour-login {
+  margin: -6px 0 14px;
 }
 
 /* Why: the tutorial uses the real rows and buttons, so nothing has to be learned twice. Only

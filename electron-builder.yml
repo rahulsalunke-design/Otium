@@ -29,6 +29,7 @@ electronFuses:
 asarUnpack:
   - resources/sounds/**
 npmRebuild: false
+afterPack: build/afterPack.cjs
 
 mac:
   target:
