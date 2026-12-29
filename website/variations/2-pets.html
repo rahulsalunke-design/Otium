@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otium, variation 2: Pets</title>
+<link rel="stylesheet" href="shared.css"><link rel="stylesheet" href="pets.css">
+<style>
+/* Why: the pets are the friendliest part of Otium, so here they do the explaining. Click one
+   and it tells you one thing the app does. Colours come from the app's Dawn theme. */
+:root { --ink: #3a1c25; --btn: #a83c54; --btn-text: #fff; }
+body { background: #e9b9b9; color: var(--ink); }
+.page { background: linear-gradient(#f9dcd8, #f3c9c6 64%); display: flex; flex-direction: column; }
+/* Morning light falling through a window onto the wall. */
+.light { position: absolute; z-index: -1; right: 7vw; top: -6vh; width: 40vw; height: 64vh; transform: skewX(-24deg); display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 16px; }
+.light i { background: linear-gradient(200deg, rgba(255, 250, 236, .85), rgba(255, 246, 232, .25)); }
+.words { padding: clamp(18px, 4.5vh, 56px) var(--edge) 0; }
+h1 { font-size: clamp(38px, 4.6vw, 66px); max-width: 15em; }
+.words p { margin-top: 14px; font-size: 20px; max-width: 34em; }
+
+.stage { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 290px; padding: 0 var(--edge); }
+.shelf { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; }
+.pet { display: grid; justify-items: center; border-radius: 20px 20px 0 0; padding-top: 8px; outline-offset: -2px; }
+.pet svg { width: min(8.6vw, 13.5vh, 122px); height: auto; margin-bottom: -5px; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); transform-origin: 50% 100%; }
+.pet:hover svg { transform: scale(1.06); }
+.pet[aria-pressed="true"] svg { transform: scale(1.2); }
+/* The shelf runs the full width of the page. */
+.board { height: 20px; margin: 0 calc(var(--edge) * -1); background: linear-gradient(#c98676, #b46f62); box-shadow: 0 16px 26px -8px rgba(110, 40, 45, .4); }
+
+.say { position: relative; align-self: flex-start; width: min(400px, 100%); min-height: 116px; margin-bottom: 40px; padding: 16px 20px 17px; border-radius: 20px; background: #fff; box-shadow: 0 12px 28px -14px rgba(110, 40, 45, .5); font-size: 15.5px; line-height: 1.45; transition: transform .3s cubic-bezier(.23, 1, .32, 1); }
+.say strong { display: block; font-size: 17px; }
+.say p { margin-top: 3px; color: #6d5358; }
+.say::after { content: ''; position: absolute; left: var(--tail, 40px); bottom: -7px; width: 16px; height: 16px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 0 0 3px; transition: left .3s cubic-bezier(.23, 1, .32, 1); }
+
+.get { display: flex; align-items: center; gap: 28px; padding: clamp(28px, 5vh, 50px) var(--edge) clamp(24px, 5vh, 48px); background: #ecb9b7; }
+.get .btn { flex: none; }
+.facts { max-width: 60ch; }
+@media (max-width: 760px) {
+  .shelf { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .pet svg { width: 70px; }
+  .stage { padding-top: 30px; }
+  .get { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="light" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <main class="words">
+    <h1>Someone to get you out of your chair</h1>
+    <p>Otium is a break reminder for your Mac’s menu bar. Pick a pet and it will tell you what it does.</p>
+  </main>
+  <section class="stage" aria-label="What Otium does">
+    <div class="say" id="say" aria-live="polite"><strong></strong><p></p></div>
+    <div class="shelf" id="shelf"></div>
+    <div class="board" aria-hidden="true"></div>
+  </section>
+  <section class="get" aria-label="Download">
+    <a class="btn download">Download for Mac</a>
+    <p class="facts"></p>
+  </section>
+</div>
+<script src="pets.js"></script><script src="shared.js"></script>
+<script>
+const LINES = {
+  mochi: ['Stand up, every 45 minutes', 'I stay for 3 minutes while you stretch. The next countdown waits until I leave.'],
+  biscuit: ['Drink some water, every hour', 'A few sips will do. You can change how often any of us comes round.'],
+  clover: ['Rest your eyes, every 20 minutes', 'Look at something 20 feet away for 20 seconds.'],
+  hoot: ['In a meeting? Turn on Focus', 'Every timer pauses. Nobody turns up until you’re done.'],
+  pip: ['Add your own reminders', 'Stretch, take a walk, eat lunch. You can have up to 10.'],
+  pebble: ['Too easy to ignore me?', 'Turn on the full-screen break. It covers every display, and Esc puts it away.'],
+  sprout: ['Six colour themes', 'Or let the colours follow your day, from morning to evening.'],
+  puff: ['I keep things quiet', 'There’s no account, and your reminders stay on your Mac.']
+}
+const shelf = document.querySelector('#shelf'), say = document.querySelector('#say')
+const name = (id) => id[0].toUpperCase() + id.slice(1)
+shelf.innerHTML = Object.keys(LINES).map((id) => `<button class="pet" data-id="${id}" aria-label="${name(id)}: ${LINES[id][0]}">${PETS[id]}</button>`).join('')
+
+// Why: the bubble slides along the shelf to whoever is talking, and only that pet moves.
+function talk(id) {
+  const [title, text] = LINES[id]
+  say.querySelector('strong').textContent = title
+  say.querySelector('p').textContent = text
+  shelf.querySelectorAll('.pet').forEach((b) => {
+    const on = b.dataset.id === id
+    b.setAttribute('aria-pressed', on)
+    b.querySelector('svg').classList.toggle('is-alive', on)
+  })
+  place()
+}
+function place() {
+  const b = shelf.querySelector('[aria-pressed="true"]'), mid = b.offsetLeft + b.offsetWidth / 2
+  const x = Math.max(0, Math.min(mid - say.offsetWidth / 2, shelf.offsetWidth - say.offsetWidth))
+  say.style.transform = `translateX(${x}px)`
+  say.style.setProperty('--tail', Math.max(26, Math.min(mid - x, say.offsetWidth - 26)) + 'px')
+}
+shelf.addEventListener('click', (e) => { const b = e.target.closest('.pet'); if (b) talk(b.dataset.id) })
+addEventListener('resize', place)
+talk('mochi')
+</script>
+</body>
+</html>

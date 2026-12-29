@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otium, variation 4: Take a break</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Why: instead of describing a break, the page gives you one. It's Otium's eye break (20 seconds,
+   20 feet), so by the time it ends you know what the app does. Colours come from the Dusk theme. */
+:root { --btn: #ffe9da; --btn-text: #3a1a1c; }
+body { background: #2b1826; color: #fff1e6; }
+.page { background: linear-gradient(#2b1826, #55283a 48%, #7d3833 82%, #8a402c); display: flex; flex-direction: column; text-align: center; }
+/* One slow breath every 7 seconds, the same pace as the break ring in the app. */
+.warm { position: absolute; z-index: -1; left: 50%; bottom: -58vh; width: 150vw; height: 116vh; margin-left: -75vw; background: radial-gradient(closest-side, rgba(236, 128, 78, .42), rgba(236, 128, 78, 0)); animation: breath 7s ease-in-out infinite; }
+@keyframes breath { 50% { transform: scale(1.14); opacity: .65; } }
+.main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px var(--edge); }
+h1 { font-size: clamp(34px, 4.2vw, 60px); max-width: 17em; }
+.sub { margin-top: 12px; font-size: 19px; max-width: 46ch; min-height: 3em; color: #fbdccb; }
+.count { position: relative; width: min(41vh, 74vw, 430px); aspect-ratio: 1; display: grid; place-items: center; margin-top: 8px; }
+.count svg { position: absolute; inset: 0; animation: breath-ring 7s ease-in-out infinite; }
+@keyframes breath-ring { 50% { transform: scale(.94); } }
+.count i { font: 400 clamp(90px, 22vh, 220px)/1 var(--serif); font-variant-numeric: tabular-nums; }
+.dot { fill: #fff1e6; }
+.dot.is-past { opacity: .2; }
+.count button { position: absolute; bottom: 17%; padding: 6px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; background: rgba(255, 241, 230, .16); }
+.count button:hover { background: rgba(255, 241, 230, .28); }
+
+.get { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 36px; padding: 18px var(--edge) clamp(24px, 4.5vh, 44px); }
+.what { text-align: left; font-size: 16px; max-width: 42ch; }
+.facts { text-align: right; max-width: 46ch; justify-self: end; font-size: 14px; }
+@media (max-width: 900px) {
+  .get { grid-template-columns: 1fr; justify-items: center; gap: 18px; }
+  .what, .facts { text-align: center; justify-self: center; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="warm" aria-hidden="true"></div>
+  <main class="main">
+    <h1 id="title">Look away from this page for 20 seconds</h1>
+    <p class="sub" id="sub">Find something about 20 feet away and let your eyes rest on it.</p>
+    <div class="count">
+      <svg viewBox="0 0 400 400" aria-hidden="true" id="ring"></svg>
+      <i id="num" role="timer" style="font-style:normal">20</i>
+      <button id="btn">Stop</button>
+    </div>
+  </main>
+  <section class="get" aria-label="Download">
+    <p class="what">Otium does this from your Mac’s menu bar. It reminds you to rest your eyes, stand up and drink water, and you can add your own.</p>
+    <a class="btn download">Download for Mac</a>
+    <p class="facts"></p>
+  </section>
+</div>
+<script src="shared.js"></script>
+<script>
+const $ = (s) => document.querySelector(s)
+// Twenty dots, one for each second.
+$('#ring').innerHTML = Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 2 * Math.PI; return `<circle class="dot" cx="${200 + 178 * Math.sin(a)}" cy="${200 - 178 * Math.cos(a)}" r="7"/>` }).join('')
+const COPY = {
+  run: ['Look away from this page for 20 seconds', 'Find something about 20 feet away and let your eyes rest on it.', 'Stop'],
+  idle: ['Look away from this page for 20 seconds', 'Start when you’re ready. It’s the same eye break Otium gives you.', 'Start'],
+  done: ['That was a break with Otium', 'On your Mac it comes round every 20 minutes, and you can change that.', 'Once more']
+}
+let left = 20, state = 'run', timer
+function draw() {
+  const [t, s, b] = COPY[state]
+  if ($('#title').textContent !== t) $('#title').textContent = t
+  if ($('#sub').textContent !== s) $('#sub').textContent = s
+  $('#btn').textContent = b
+  $('#num').textContent = left
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('is-past', i < 20 - left))
+}
+function go(next) {
+  clearInterval(timer)
+  state = next
+  if (next !== 'done') left = 20
+  if (next === 'run') timer = setInterval(() => { if (--left <= 0) go('done'); else draw() }, 1000)
+  draw()
+}
+$('#btn').addEventListener('click', () => go(state === 'run' ? 'idle' : 'run'))
+go('run')
+</script>
+</body>
+</html>

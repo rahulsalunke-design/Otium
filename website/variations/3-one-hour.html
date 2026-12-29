@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otium, variation 3: One hour</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Why: this one explains Otium as a clock. One turn is one hour, so you see exactly how often
+   it will bother you, which is what people worry about. Colours build on the Tide theme. */
+:root { --btn: #fff; --btn-text: #123b54; }
+body { background: #24618a; color: #fff; }
+.page { background: #24618a; display: flex; flex-direction: column; }
+.main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px; padding: 0 var(--edge) 28px; }
+h1 { font-size: clamp(38px, 4.5vw, 68px); max-width: 10em; }
+.words p { max-width: 42ch; }
+.lead { margin-top: 20px; font-size: 20px; }
+.more { margin-top: 14px; color: #dcebf5; }
+.words .btn { margin-top: 32px; }
+.facts { margin-top: 18px; color: #dcebf5; }
+
+.dial { position: relative; width: min(84vh, 50vw, 760px); aspect-ratio: 1; }
+.dial > svg { width: 100%; height: 100%; overflow: visible; touch-action: none; cursor: grab; }
+.dial > svg:active { cursor: grabbing; }
+.dial > svg:focus-visible { outline-offset: 0; border-radius: 50%; }
+.dial text { fill: #cfe3f0; font: 500 17px -apple-system, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.mark { transform-box: fill-box; transform-origin: center; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.mark circle { fill: #18496a; transition: fill .2s; }
+.mark g { stroke: #fff; transition: stroke .2s; }
+.mark.is-on { transform: scale(1.32); }
+.mark.is-on circle { fill: #fff; }
+.mark.is-on g { stroke: #18496a; }
+.mid { position: absolute; inset: 27% 21%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.mid .min { font: 400 clamp(56px, 7.4vw, 108px)/1 var(--serif); font-variant-numeric: tabular-nums; }
+.mid strong { margin-top: 10px; font-size: clamp(16px, 1.5vw, 21px); }
+.mid span { min-height: 3em; color: #dcebf5; font-size: clamp(13.5px, 1.1vw, 16px); }
+.mid button { pointer-events: auto; margin-top: 4px; padding: 6px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; background: rgba(255, 255, 255, .15); }
+.mid button:hover { background: rgba(255, 255, 255, .25); }
+@media (max-width: 860px) {
+  .main { grid-template-columns: 1fr; padding-top: 32px; }
+  .dial { width: min(100%, 520px); justify-self: center; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <main class="main">
+    <div class="words">
+      <h1>What an hour with Otium looks like</h1>
+      <p class="lead">A few short breaks, spread around your work. Otium keeps count in your Mac’s menu bar, so you don’t have to.</p>
+      <p class="more">Change how often each one comes up, or add your own. For meetings, Focus pauses them all.</p>
+      <a class="btn download">Download for Mac</a>
+      <p class="facts"></p>
+    </div>
+    <div class="dial">
+      <svg viewBox="0 0 600 600" id="dial" role="slider" tabindex="0" aria-label="Minutes into the hour" aria-valuemin="0" aria-valuemax="60" fill="none"></svg>
+      <div class="mid"><div class="min" id="min"></div><strong id="what"></strong><span id="how"></span><button id="play"></button></div>
+    </div>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>
+const EYE = '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>'
+const STAND = '<circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6M6 8l6 2 6-2M12 10v4"/>'
+const WATER = '<path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79zM6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/>'
+// Why: the app's real default timings, so the dial is honest about how often it goes off.
+const STOPS = [
+  { at: 20, icon: EYE, what: 'Rest your eyes', how: 'Look at something 20 feet away for 20 seconds.' },
+  { at: 40, icon: EYE, what: 'Rest your eyes again', how: 'It comes round every 20 minutes.' },
+  { at: 45, icon: STAND, what: 'Stand up', how: 'Take 3 minutes. The next countdown waits for you.' },
+  { at: 60, icon: WATER, what: 'Drink some water', how: 'And rest your eyes. Then the hour starts again.' }
+]
+const $ = (s) => document.querySelector(s)
+const dial = $('#dial'), R = 236
+const xy = (m, r) => { const a = m / 60 * 2 * Math.PI; return [300 + r * Math.sin(a), 300 - r * Math.cos(a)] }
+const ticks = Array.from({ length: 60 }, (_, m) => { const [a, b] = xy(m, 206), [c, d] = xy(m, m % 5 ? 199 : 192); return `M${a} ${b}L${c} ${d}` }).join('')
+dial.innerHTML = `<circle cx="300" cy="300" r="${R}" stroke="#18496a" stroke-width="16"/>
+  <path d="${ticks}" stroke="#8fbbd6" stroke-width="1.5"/>
+  <circle id="arc" cx="300" cy="300" r="${R}" stroke="#fff" stroke-width="16" stroke-linecap="round" pathLength="60" transform="rotate(-90 300 300)"/>
+  ${STOPS.map((s, i) => { const [x, y] = xy(s.at, R), [tx, ty] = xy(s.at, 288); return `<g class="mark" data-i="${i}"><circle cx="${x}" cy="${y}" r="25"/><g transform="translate(${x - 14} ${y - 14}) scale(1.167)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${s.icon}</g></g><text x="${tx}" y="${ty}">${s.at}</text>` }).join('')}`
+
+let minute = 0, playing = false, hold = 0, last = 0
+function draw() {
+  const m = Math.round(minute), i = STOPS.findIndex((s) => m >= s.at && m < s.at + (s.at === 45 ? 3 : 1)), s = STOPS[i]
+  $('#arc').setAttribute('stroke-dasharray', `${Math.max(minute, .01)} 100`)
+  $('#min').textContent = m
+  $('#what').textContent = s ? s.what : 'You’re working'
+  $('#how').textContent = s ? s.how : 'Otium is quiet.'
+  document.querySelectorAll('.mark').forEach((g, n) => g.classList.toggle('is-on', n === i))
+  dial.setAttribute('aria-valuenow', m)
+  dial.setAttribute('aria-valuetext', `${m} minutes. ${$('#what').textContent}`)
+  $('#play').textContent = playing ? 'Pause' : minute >= 60 ? 'Play again' : 'Play'
+}
+// Why: one hour plays in about 20 seconds, waits at each break so you can read it, then stops.
+function frame(now) {
+  if (!playing) return
+  const dt = Math.min(now - last, 100); last = now
+  if (hold > 0) hold -= dt
+  else {
+    const next = minute + dt / 220, stop = STOPS.find((s) => s.at > minute && s.at <= next)
+    minute = stop ? stop.at : next
+    if (stop) hold = 2600
+    if (minute >= 60) { minute = 60; playing = false }
+  }
+  draw()
+  requestAnimationFrame(frame)
+}
+function play() { if (minute >= 60) minute = 0; playing = true; hold = 0; last = performance.now(); draw(); requestAnimationFrame(frame) }
+function set(m) { playing = false; minute = Math.max(0, Math.min(60, m)); draw() }
+$('#play').addEventListener('click', () => { if (playing) { playing = false; draw() } else play() })
+
+function fromPointer(e) {
+  const r = dial.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2
+  let m = (Math.atan2(dx, -dy) / (2 * Math.PI) * 60 + 60) % 60
+  // Snap to a break when close, so they're easy to land on. The top of the dial is 60.
+  const near = STOPS.find((s) => Math.min(Math.abs(s.at - m), Math.abs(s.at - m - 60)) < 1.6)
+  set(near ? near.at : m)
+}
+dial.addEventListener('pointerdown', (e) => { dial.setPointerCapture(e.pointerId); fromPointer(e) })
+dial.addEventListener('pointermove', (e) => { if (dial.hasPointerCapture(e.pointerId)) fromPointer(e) })
+dial.addEventListener('keydown', (e) => {
+  const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]
+  if (step) set(Math.round(minute) + step)
+  else if (e.key === 'Home') set(0)
+  else if (e.key === 'End') set(60)
+  else return
+  e.preventDefault()
+})
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) set(20)
+else { minute = 8; play() }
+</script>
+</body>
+</html>

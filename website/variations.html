@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otium site: four variations</title>
+<style>
+/* Why: only for comparing. The bar is not part of any design. */
+* { box-sizing: border-box; margin: 0; }
+body { height: 100vh; display: flex; flex-direction: column; background: #fff; color: #1d1d1f; font: 14px/1.4 -apple-system, sans-serif; }
+nav { flex: none; display: flex; align-items: center; gap: 4px; padding: 7px 12px; }
+button { font: inherit; font-weight: 500; padding: 6px 13px; border: 0; border-radius: 8px; background: none; color: #55555a; cursor: pointer; }
+button:hover { background: #f0f0f0; }
+button[aria-pressed="true"] { background: #1d1d1f; color: #fff; }
+a { margin-left: auto; color: #55555a; }
+iframe { flex: 1; width: 100%; border: 0; }
+</style>
+</head>
+<body>
+<nav aria-label="Variations"></nav>
+<iframe title="Variation"></iframe>
+<script>
+const PAGES = [['1. Sunset', 'index.html'], ['2. Pets', 'variations/2-pets.html'], ['3. One hour', 'variations/3-one-hour.html'], ['4. Take a break', 'variations/4-take-a-break.html']]
+const nav = document.querySelector('nav'), frame = document.querySelector('iframe')
+nav.innerHTML = PAGES.map(([n], i) => `<button data-i="${i}">${n}</button>`).join('') + '<a target="_blank">Open on its own</a>'
+function show(i) {
+  frame.src = nav.querySelector('a').href = PAGES[i][1]
+  nav.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', n === i))
+  history.replaceState(null, '', '#' + (i + 1))
+}
+nav.addEventListener('click', (e) => { if (e.target.dataset.i) show(+e.target.dataset.i) })
+show(Math.min(3, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1)))
+</script>
+</body>
+</html>

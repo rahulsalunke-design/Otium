@@ -1,0 +1,42 @@
+/* Why: what every variation has in common (type, buttons, header, first-time help) lives here,
+   so each page only holds its own idea. */
+:root {
+  --edge: clamp(20px, 5vw, 76px);
+  --serif: Optima, Candara, Georgia, serif;
+  font: 17px/1.5 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+h1 { font-family: var(--serif); font-weight: 400; letter-spacing: -.012em; line-height: 1.06; text-wrap: balance; }
+.page { position: relative; min-height: max(100vh, 660px); overflow: hidden; isolation: isolate; }
+
+.top { display: flex; align-items: center; justify-content: space-between; padding: 22px var(--edge) 0; font-size: 15px; }
+.top a { color: inherit; text-underline-offset: 4px; text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px;
+  border-radius: 14px; font-weight: 600; text-decoration: none; background: var(--btn); color: var(--btn-text);
+  transition: transform .12s ease-out;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: scale(.98); }
+.facts { font-size: 14.5px; }
+.facts button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+dialog {
+  margin: auto; width: min(480px, calc(100vw - 32px)); padding: 30px 32px 28px; border: 0; border-radius: 18px;
+  background: #f7f7f5; color: #1d1d1f; font-size: 15.5px;
+}
+dialog::backdrop { background: rgba(0, 0, 0, .5); }
+dialog h2 { font: 400 28px/1.15 var(--serif); }
+dialog p { margin-top: 10px; color: #4c4c51; }
+dialog ol { margin: 16px 0 24px; padding-left: 22px; }
+dialog li { margin-top: 8px; padding-left: 4px; }
+dialog .btn { min-height: 44px; font-size: 15.5px; background: #44705f; color: #fff; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
