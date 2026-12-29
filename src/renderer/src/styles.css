@@ -376,6 +376,13 @@ select:focus-visible {
   font-weight: 500;
 }
 
+.restore-defaults {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  line-height: 20px;
+}
+
 .add-button:hover:not(:disabled) {
   background: var(--accent-soft);
   border-color: var(--accent);
@@ -1032,12 +1039,6 @@ select:focus-visible {
 .erow-details .icon-choice {
   width: 26px;
   height: 26px;
-}
-
-.ed-note {
-  margin: 0;
-  font-size: 11px;
-  color: var(--subtle);
 }
 
 .ed-delete {

@@ -4,6 +4,7 @@ Each version is a tag on GitHub (and a GitHub Release). The newest is first. For
 
 ## Unreleased
 
+- **Delete any reminder.** Stand up, Water and Eye break can now be deleted too, with Undo, and **Restore default reminders** brings them back.
 - **Open at Login is now your choice.** New installs start with it off, and the tutorial asks. If you already use Otium, your setting is unchanged.
 - **Opening Otium again shows the panel**, so there is a way in if the menu bar icon is hidden.
 - **No more camera, microphone or Bluetooth lines** in the app's details. Otium never used them.

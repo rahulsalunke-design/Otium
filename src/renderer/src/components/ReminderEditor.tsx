@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  BUILT_IN_REMINDERS,
   COOLDOWN_CHOICES,
   DEFAULT_ICON,
   DEFAULT_SOUND,
@@ -225,6 +226,16 @@ export function ReminderEditor() {
     if (d.label.trim()) offerUndo(`${d.label.trim()} deleted`, before, d.id)
   }
 
+  // Why: deleting a built-in shouldn't be a one-way door once Undo has gone.
+  const deleted = BUILT_IN_REMINDERS.filter((b) => !drafts.some((d) => d.id === b.id))
+  const restore = () => {
+    const back = deleted.slice(0, MAX_REMINDERS - drafts.length).map(toDraft)
+    // Built-ins go first, in their usual order, then your own.
+    const builtIns = BUILT_IN_REMINDERS.flatMap((b) => [...drafts, ...back].find((d) => d.id === b.id) ?? [])
+    apply([...builtIns, ...drafts.filter((d) => !d.builtIn)])
+    setFocusTarget(back[0] ? { id: back[0].id, part: 'row' } : 'add')
+  }
+
   const chooseSound = (id: string, sound: SoundId) => {
     update(id, { sound })
     window.otium.previewSound(sound) // hear it as you pick it
@@ -409,7 +420,7 @@ export function ReminderEditor() {
               <span className="ed-check-text">
                 <span>Start when Otium opens</span>
                 <span className="ed-check-hint">
-                  Otium opens when you log in. Untick to start this one yourself with ▶.
+                  Untick to start this one yourself with ▶.
                 </span>
               </span>
             </label>
@@ -433,13 +444,9 @@ export function ReminderEditor() {
               ))}
             </div>
 
-            {d.builtIn ? (
-              <p className="ed-note">Built-in reminders can be switched off but not deleted.</p>
-            ) : (
-              <button type="button" className="ed-delete" onClick={() => remove(d)}>
-                Delete reminder
-              </button>
-            )}
+            <button type="button" className="ed-delete" onClick={() => remove(d)}>
+              Delete reminder
+            </button>
           </div>
         )}
       </div>
@@ -458,6 +465,11 @@ export function ReminderEditor() {
           <PlusIcon />
           {atLimit ? `Up to ${MAX_REMINDERS} reminders` : 'Add reminder'}
         </button>
+        {deleted.length > 0 && !atLimit && (
+          <button type="button" className="text-button restore-defaults" onClick={restore}>
+            Restore default reminders
+          </button>
+        )}
       </div>
       <p className={`hint ${missingName || wrongMinutes ? 'is-error' : ''}`}>
         {missingName

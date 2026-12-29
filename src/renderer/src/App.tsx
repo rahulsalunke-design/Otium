@@ -342,8 +342,8 @@ export function App() {
               <TourSection tour={tour} />
             ) : timers === null ? null : timers.length === 0 ? (
               <div className="empty">
-                <p className="empty-title">All reminders are off</p>
-                <p className="empty-body">Switch some on, or add your own.</p>
+                <p className="empty-title">No reminders running</p>
+                <p className="empty-body">Switch one on, or add your own.</p>
                 <button type="button" className="button" onClick={() => goTo('edit')}>
                   Edit reminders
                 </button>

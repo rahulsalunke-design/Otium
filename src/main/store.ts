@@ -94,15 +94,18 @@ function cleanIcon(value: unknown, fallback: IconId): IconId {
  * name, minutes in range, and no more than MAX_REMINDERS in total.
  */
 export function cleanReminders(input: unknown): Reminder[] {
-  const items = Array.isArray(input) ? input : []
+  // Why: only a missing or damaged list falls back to the defaults. An empty one is a real
+  // choice: someone deleted everything.
+  const items: unknown[] = Array.isArray(input) ? input : BUILT_IN_REMINDERS
   const byId = new Map<string, Record<string, unknown>>()
-  for (const item of items) {
+  for (const item of items as Record<string, unknown>[]) {
     if (item && typeof item === 'object' && typeof item.id === 'string' && !byId.has(item.id)) {
       byId.set(item.id, item)
     }
   }
 
-  const builtIns = BUILT_IN_REMINDERS.map((def) => {
+  // Why: a built-in that isn't in the list was deleted, so it isn't put back.
+  const builtIns = BUILT_IN_REMINDERS.filter((def) => byId.has(def.id)).map((def) => {
     const saved = byId.get(def.id)
     return {
       ...def,

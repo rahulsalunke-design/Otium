@@ -180,7 +180,14 @@ function MakeItYours() {
   if (!reminders) return null
 
   const stand = reminders.find((r) => r.id === 'stand' && r.enabled)
-  if (!stand) return <p className="tour-body">Stand up is off. You can switch it on in Edit reminders.</p>
+  if (!stand) {
+    const off = reminders.some((r) => r.id === 'stand')
+    return (
+      <p className="tour-body">
+        {off ? 'Stand up is off. You can switch it on' : 'Stand up was deleted. You can restore it'} in Edit reminders.
+      </p>
+    )
+  }
   const change = (delta: number) => {
     const next = reminders.map((r) => (r.id === 'stand' ? { ...r, minutes: stepMinutes(r.minutes, delta) } : r))
     setReminders(next)
