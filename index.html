@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otium: break reminders for your Mac's menu bar</title>
+<meta name="description" content="Otium is a free Mac menu bar app that reminds you to stand up, drink water and rest your eyes.">
+<style>
+/* Why: headlines use Optima, which was modelled on Roman lettering (Otium is a Latin word) and
+   comes with every Mac, so nothing has to load. The rest uses the Mac's own font, like the app. */
+/* Why: one list of colours. The greens are the app icon's own; the panel colours are the
+   app's Sage theme, so the demo matches the real thing. */
+:root {
+  --ink: #12291f;
+  --ink-soft: #234236;
+  --sky-top: #8fb7a7;
+  --sky-mid: #bdd3c4;
+  --sky-low: #f3e4c8;
+  --sea-top: #55826f;
+  --sea-mid: #305648;
+  --sea-low: #1c382f;
+
+  --bg: #f7f7f5;
+  --surface: #fff;
+  --border: #e7e7e3;
+  --text: #1d1d1f;
+  --muted: #68686d;
+  --faint: #a1a1a6;
+  --track: #ecece8;
+  --accent: #4f7f6f;
+  --accent-ink: #44705f;
+  --accent-soft: rgba(79, 127, 111, .12);
+  --hover: rgba(0, 0, 0, .05);
+
+  --water: 37vh;            /* how much of the page is sea */
+  --edge: clamp(20px, 5vw, 76px);
+  --bar: 34px;
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { display: block; }
+[hidden] { display: none !important; }
+body { color: var(--ink); background: var(--sea-low); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Why: a flex column that fills the window. The words sit in the sky and the download sits
+   on the water, so the horizon does the job of a divider. */
+.page {
+  position: relative;
+  min-height: max(100vh, 700px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- Background: the app icon, opened up into a place ---------- */
+.scene { position: absolute; inset: 0; z-index: -1; }
+.sky {
+  position: absolute; inset: 0 0 var(--water);
+  background: linear-gradient(var(--sky-top), var(--sky-mid) 52%, var(--sky-low));
+}
+.sea {
+  position: absolute; inset: auto 0 0; height: var(--water);
+  background: linear-gradient(var(--sea-top), var(--sea-mid) 45%, var(--sea-low));
+}
+.hills { position: absolute; left: 0; bottom: calc(var(--water) - 1px); width: 100%; height: 17vh; }
+.glow {
+  position: absolute; left: 58%; bottom: var(--water); width: 90vh; height: 45vh;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side at 50% 100%, rgba(255, 246, 224, .95), rgba(255, 240, 208, 0));
+}
+/* The ring's centre sits a little above the horizon, exactly as in the icon. */
+.orbit {
+  --s: min(62vh, 46vw);
+  position: absolute; left: 58%; width: var(--s); height: var(--s);
+  bottom: calc(var(--water) - var(--s) * .4067);
+  transform: translateX(-50%);
+}
+#sky-ring { transition: stroke-dashoffset 1s linear; }
+.glint { animation: glint 7s ease-in-out infinite; transform-origin: 300px 0; }
+.glint:nth-child(even) { animation-delay: -3.5s; }
+@keyframes glint { 50% { transform: scaleX(.86); opacity: .6; } }
+@keyframes breathe { 50% { opacity: .4; } }
+
+/* ---------- Top strip: a menu bar, because that is where Otium lives ---------- */
+.menubar {
+  flex: none;
+  height: var(--bar);
+  padding: 0 calc(var(--edge) - 10px);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255, 255, 255, .34);
+  font-size: 13.5px;
+}
+.menubar nav, .menubar .right { display: flex; align-items: center; height: 100%; }
+.menubar a, .menubar button {
+  height: 100%; padding: 0 10px; display: flex; align-items: center;
+  color: var(--ink); text-decoration: none; border-radius: 5px;
+}
+.menubar a:hover, .menubar button:hover, .tray[aria-expanded="true"] { background: rgba(255, 255, 255, .45); }
+.menubar :focus-visible { outline-offset: -2px; }
+.menubar .name { font-weight: 650; }
+.clock { padding: 0 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Sky: what it is, and the panel ---------- */
+.intro {
+  flex: 1;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 48px;
+  padding: 0 var(--edge);
+}
+.words { max-width: 510px; padding-top: clamp(32px, 7.5vh, 96px); }
+h1 {
+  font: 400 clamp(40px, 4.7vw, 70px)/1.05 Optima, Candara, Georgia, serif;
+  letter-spacing: -.012em;
+  text-wrap: balance;
+}
+.words p { margin-top: 20px; max-width: 43ch; color: var(--ink-soft); text-wrap: pretty; }
+.words h1 + p { font-size: 20px; line-height: 1.45; color: var(--ink); }
+
+/* ---------- The panel (a working copy of the app's) ---------- */
+.panel {
+  flex: none; width: 320px; margin-top: 7px;
+  padding: 0 12px 14px;
+  background: var(--bg); color: var(--text);
+  border-radius: 13px;
+  box-shadow: 0 0 0 .5px rgba(18, 41, 31, .25), 0 24px 50px -18px rgba(18, 41, 31, .5);
+  font-size: 13px; line-height: 1.4;
+}
+.panel :focus-visible { outline-color: var(--accent); outline-offset: 1px; }
+.p-head { display: flex; align-items: center; gap: 8px; padding: 12px 0 9px 4px; }
+.p-head strong { font-size: 15px; font-weight: 600; margin-right: auto; }
+.focus-pill {
+  display: flex; align-items: center; gap: 5px; height: 25px; padding: 0 11px;
+  border-radius: 13px; background: var(--hover); color: var(--muted); font-size: 12px; font-weight: 500;
+}
+.focus-pill[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg { display: flex; padding: 2px; border-radius: 9px; background: var(--hover); }
+.seg button { width: 27px; height: 22px; display: grid; place-items: center; border-radius: 7px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .14); }
+.p-focus {
+  display: flex; justify-content: space-between; margin-bottom: 9px; padding: 8px 12px;
+  border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12px;
+}
+.p-focus button { font-weight: 600; }
+
+.list { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.row {
+  display: grid; grid-template-columns: 30px 1fr auto auto; column-gap: 10px; align-items: center;
+  min-height: 46px; padding: 0 10px;
+}
+.row + .row { border-top: 1px solid var(--border); }
+.row b { font-weight: 600; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.row time { font-size: 17px; font-weight: 300; font-variant-numeric: tabular-nums; }
+.row .detail { grid-column: 2 / -1; font-size: 11px; color: var(--muted); margin: -3px 0 8px; }
+.acts { display: flex; gap: 2px; }
+.acts button { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--muted); }
+.acts button:hover { background: var(--hover); }
+.acts .toggle { background: var(--accent-soft); color: var(--accent); }
+.acts .toggle:hover { background: var(--accent); color: #fff; }
+.pill { padding: 1px 7px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 600; }
+
+.gauge { position: relative; width: 30px; height: 30px; color: var(--accent); display: grid; place-items: center; }
+.gauge > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gauge .t { stroke: var(--track); }
+.gauge .f { stroke: currentColor; stroke-linecap: round; }
+.is-idle b, .is-idle time, .is-idle small { color: var(--muted); }
+.is-idle .gauge { color: var(--faint); }
+.is-break { background: var(--accent-soft); }
+.row.is-break { padding-top: 8px; }
+.is-break time { color: var(--accent-ink); }
+.is-break .t { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 0 6.25; }
+.is-break .f { display: none; }
+.is-break .gauge > svg:first-child { animation: breathe 7s ease-in-out infinite; }
+
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.tile {
+  display: grid; justify-items: center; padding: 14px 4px 12px; text-align: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; width: 100%;
+}
+.tile .gauge { width: 64px; height: 64px; margin-bottom: 9px; }
+.tile b { font-weight: 600; }
+.tile small { font-size: 12px; color: var(--muted); }
+
+/* ---------- Water: the download ---------- */
+.get {
+  flex: none; min-height: var(--water);
+  padding: 24px var(--edge) clamp(28px, 5.5vh, 56px);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  color: #fff;
+}
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 54px; padding: 0 28px;
+  border-radius: 14px; font-size: 17px; font-weight: 600; text-decoration: none;
+  transition: transform .12s ease-out, background-color .15s;
+}
+.btn:active { transform: scale(.98); }
+.btn-main { background: #fff; color: var(--ink); }
+.btn-main:hover { background: #eaf3ee; }
+.btn-quiet { color: #fff; background: rgba(255, 255, 255, .14); }
+.btn-quiet:hover { background: rgba(255, 255, 255, .22); }
+.facts { margin-top: 18px; font-size: 14.5px; max-width: 54ch; color: #e6efea; }
+.facts button { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; color: #fff; }
+
+/* ---------- Pebble, who turns up when a break starts ---------- */
+.pet { position: absolute; right: var(--edge); bottom: clamp(24px, 5vh, 52px); width: 320px; height: 170px; color: var(--text); }
+.pet-friend { position: absolute; right: 0; bottom: 0; border-radius: 50%; animation: pet-in .55s cubic-bezier(.34, 1.56, .64, 1) both; }
+.pet-friend:focus-visible { outline-color: #fff; }
+.pet-body, .pet-eyes { transform-box: fill-box; }
+.pet-body { transform-origin: 50% 100%; animation: squish 1.8s ease-in-out infinite; }
+.pet-eyes { transform-origin: center; animation: blink 4.6s ease-in-out infinite; }
+.bubble {
+  position: absolute; right: 100px; bottom: 56px; width: 214px; padding: 10px 28px 10px 13px;
+  border-radius: 14px; background: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .5);
+  font-size: 12.5px; line-height: 1.4; animation: bubble-in .35s ease-out .3s both;
+}
+.bubble::after { content: ''; position: absolute; right: -4px; bottom: 14px; width: 10px; height: 10px; background: #fff; transform: rotate(45deg); }
+.bubble strong { font-size: 13.5px; font-weight: 600; }
+.bubble p { color: var(--muted); }
+.bubble .left { margin-top: 5px; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.bubble button { position: absolute; top: 4px; right: 5px; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); font-size: 16px; line-height: 1; }
+.bubble button:hover { background: var(--hover); }
+@keyframes pet-in { from { opacity: 0; transform: translateY(40px) scale(.6); } }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+@keyframes squish { 40% { transform: scale(1.08, .9); } 70% { transform: scale(.96, 1.05) translateY(-2px); } }
+@keyframes blink { 0%, 90%, 96%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.1); } }
+
+/* ---------- First-time help ---------- */
+dialog {
+  margin: auto; width: min(720px, calc(100vw - 32px)); padding: 30px 32px 28px;
+  border: 0; border-radius: 18px; background: var(--bg); color: var(--text); font-size: 15.5px;
+}
+dialog::backdrop { background: rgba(18, 41, 31, .5); }
+dialog h2 { font: 400 28px/1.15 Optima, Candara, Georgia, serif; }
+dialog p { margin-top: 10px; color: #4c4c51; }
+/* Why: the four steps read like a comic strip: a picture first, then one line saying what to do. */
+.steps { list-style: none; padding: 0; margin: 22px 0 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 20px; counter-reset: step; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 24px 1fr; column-gap: 10px; align-content: start; }
+.steps li::before {
+  content: counter(step); grid-row: 2; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent-ink); color: #fff; font-size: 13px; font-weight: 600; line-height: 24px; text-align: center;
+}
+.steps p { margin: 0; color: var(--text); line-height: 1.45; }
+/* Why: the pictures are drawn in code, not screenshots, so they stay sharp and show nobody's
+   personal settings. The words under them say everything, so screen readers skip the drawings. */
+.shot {
+  grid-column: 1 / -1; height: 194px; margin-bottom: 12px; border-radius: 12px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(var(--sky-top), var(--sky-low)); color: #1d1d1f; font-size: 11px; line-height: 1.35;
+}
+.win { background: #fff; border-radius: 12px; box-shadow: 0 10px 24px -10px rgba(18, 41, 31, .55); }
+/* Why: one ring, used the same way in every picture, marks the thing to click. */
+.hit { outline: 2.5px solid #b4470f; outline-offset: 2.5px; }
+.s-drag { display: flex; align-items: center; gap: 18px; padding: 20px 22px; text-align: center; }
+.s-drag svg { margin: 0 auto 6px; }
+.s-warn { width: 208px; padding: 14px; }
+.s-warn b { display: block; margin: 8px 0 3px; font-size: 12px; }
+.s-warn div { display: flex; gap: 8px; margin-top: 11px; }
+.s-warn i, .s-sec i { font-style: normal; font-weight: 500; border-radius: 20px; background: #e6e6e8; text-align: center; }
+.s-warn i { flex: 1; padding: 5px 0; }
+.s-warn .blue { background: #0a66d8; color: #fff; }
+.s-set { width: 250px; height: 150px; display: flex; overflow: hidden; }
+.s-side { width: 138px; padding: 12px 8px; background: #ececef; }
+.s-side span { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 6px; white-space: nowrap; }
+.s-side span::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 3.5px; background: #a9a9b0; }
+.s-side .hit { background: #0a66d8; color: #fff; font-size: 10.5px; margin: 5px 0; outline-offset: 1px; }
+.s-side .hit::before { background: #fff; }
+.s-main { flex: 1; padding: 14px 12px; }
+.s-main u { display: block; height: 22px; margin-top: 8px; border-radius: 6px; background: #f1f1f3; }
+.s-sec { width: 268px; padding: 14px; }
+.s-sec b { font-size: 12px; }
+.s-sec div { display: flex; align-items: center; gap: 12px; margin-top: 9px; padding: 11px; border-radius: 8px; background: #f3f3f5; }
+.s-sec i { flex: none; padding: 5px 11px; }
+dialog .more { margin: 0 0 20px; font-size: 14px; }
+dialog .more a { color: var(--accent-ink); }
+#help-title:focus { outline: none; }
+dialog .btn { min-height: 44px; padding: 0 22px; font-size: 15.5px; background: var(--accent-ink); color: #fff; }
+
+/* Why: on a narrow window the panel moves under the words and Pebble sits above the download. */
+@media (max-width: 900px) {
+  .intro { flex-direction: column; gap: 30px; padding-bottom: 40px; }
+  .words { padding-top: 40px; }
+  .panel { align-self: center; max-width: 100%; }
+  .get { min-height: 400px; }
+  :root { --water: 400px; }
+  .pet { bottom: 215px; max-width: calc(100% - 2 * var(--edge)); }
+  .clock { display: none; }
+}
+@media (max-width: 620px) {
+  dialog { padding: 24px 20px; }
+  .steps { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="scene" aria-hidden="true">
+    <div class="sky"></div>
+    <div class="glow"></div>
+    <svg class="hills" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path fill="#9dbdae" d="M0 122c120-14 240-4 340 12s150 20 220 26H0ZM1440 40c-90 4-150 40-230 70s-130 40-210 50h440Z"/>
+      <path fill="#7ba493" d="M0 144c90-10 170-2 250 6s90 8 130 10H0ZM1440 92c-70-6-130 22-190 42s-90 22-130 26h320Z"/>
+    </svg>
+    <div class="sea"></div>
+    <svg class="orbit" viewBox="0 0 600 600" fill="none" stroke-linecap="round">
+      <circle cx="300" cy="300" r="250" stroke="#fff" stroke-opacity=".3" stroke-width="16" id="sky-track"/>
+      <circle cx="300" cy="300" r="250" stroke="#fff" stroke-width="16" id="sky-ring" pathLength="100" stroke-dasharray="100" transform="rotate(-90 300 300)"/>
+      <path d="M190 356a110 110 0 0 1 220 0Z" fill="#fffdf6"/>
+      <g stroke="#fff6e2" stroke-width="7">
+        <path class="glint" d="M178 372h244" opacity=".8"/>
+        <path class="glint" d="M206 396h188" opacity=".6"/>
+        <path class="glint" d="M228 422h144" opacity=".45"/>
+        <path class="glint" d="M250 450h100" opacity=".32"/>
+        <path class="glint" d="M270 480h60" opacity=".22"/>
+      </g>
+    </svg>
+  </div>
+
+  <header class="menubar">
+    <nav aria-label="Main">
+      <span class="name" style="padding:0 10px">Otium</span>
+      <a href="https://github.com/rahulsalunke-design/Otium">GitHub</a>
+      <a href="https://github.com/rahulsalunke-design/Otium/releases">Releases</a>
+    </nav>
+    <div class="right">
+      <button class="tray" id="tray" aria-expanded="true" aria-controls="panel" aria-label="Otium panel" title="Show or hide the panel">
+        <svg width="17" height="17" viewBox="222 222 580 580" aria-hidden="true">
+          <circle cx="512" cy="512" r="250" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="70"/>
+          <path d="M512 262A250 250 0 1 1 262 512" fill="none" stroke="currentColor" stroke-width="70" stroke-linecap="round"/>
+          <path d="M387 578a125 125 0 0 1 250 0Z" fill="currentColor"/>
+          <path d="M352 578h320" stroke="currentColor" stroke-width="48" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <span class="clock" id="clock"></span>
+    </div>
+  </header>
+
+  <main class="intro">
+    <div class="words">
+      <h1>A small nudge to get up from your desk</h1>
+      <p>Otium sits in your Mac’s menu bar and reminds you to stand up, drink water and rest your eyes.</p>
+      <p>Each reminder keeps its own time, and you can add your own. When you step away, the next countdown waits for you. When a meeting starts, Focus pauses them all.</p>
+    </div>
+
+    <section class="panel" id="panel" aria-label="Try the Otium panel">
+      <div class="p-head">
+        <strong>Otium</strong>
+        <button class="focus-pill" id="focus" aria-pressed="false" title="Pause every timer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>Focus
+        </button>
+        <div class="seg" role="group" aria-label="View">
+          <button data-view="list" aria-pressed="true" aria-label="List"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13"/></svg></button>
+          <button data-view="glance" aria-pressed="false" aria-label="Glance"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></button>
+        </div>
+      </div>
+      <div class="p-focus" id="focus-strip" hidden><span>Every timer is paused</span><button id="focus-end">End focus</button></div>
+      <div id="timers"></div>
+    </section>
+  </main>
+
+  <section class="get" aria-label="Download">
+    <div class="ctas">
+      <!-- Why: points at the real v2.4.1 file. Update the version here with each release. -->
+      <a class="btn btn-main" id="download" href="https://github.com/rahulsalunke-design/Otium/releases/download/v2.4.1/Otium-2.4.1-mac-arm64.zip">Download for Mac</a>
+      <button class="btn btn-quiet" id="show-break">Show me a break</button>
+    </div>
+    <p class="facts">Free and open source. Version 2.4.1, 123 MB. Needs an Apple Silicon Mac (M1 or newer) with macOS 13 or later. macOS shows a warning the first time: <button id="help">see how to open it</button></p>
+  </section>
+
+  <div class="pet" id="pet" hidden>
+    <div class="bubble">
+      <button data-dismiss aria-label="Dismiss">×</button>
+      <strong>Time to stand up</strong>
+      <p>Stretch, roll your shoulders, take a few steps.</p>
+      <p class="left">Break <b id="pet-left">3:00</b></p>
+    </div>
+    <button class="pet-friend" data-dismiss aria-label="Pebble. Click to dismiss">
+      <svg width="88" height="88" viewBox="0 0 64 64" overflow="visible" aria-hidden="true">
+        <ellipse cx="32" cy="60.5" rx="16" ry="2.5" opacity=".18"/>
+        <g class="pet-body">
+          <ellipse cx="32" cy="38" rx="24" ry="19" fill="#7fb09f"/>
+          <ellipse cx="25" cy="29" rx="6" ry="3" fill="#fff" opacity=".25"/>
+          <g class="pet-eyes"><circle cx="24" cy="35" r="3" fill="#2b2b2b"/><circle cx="40" cy="35" r="3" fill="#2b2b2b"/><circle cx="25.1" cy="33.9" r="1" fill="#fff"/><circle cx="41.1" cy="33.9" r="1" fill="#fff"/></g>
+          <circle cx="18" cy="41" r="3.2" fill="#f6c2c4" opacity=".7"/><circle cx="46" cy="41" r="3.2" fill="#f6c2c4" opacity=".7"/>
+          <path d="M28 43q4 3 8 0" stroke="#1d2b26" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </button>
+  </div>
+  <p id="say" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+</div>
+
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <!-- Why: focus starts on the title, otherwise a small screen opens scrolled down to the button. -->
+  <h2 id="help-title" tabindex="-1" autofocus>Opening Otium the first time</h2>
+  <p>Your Mac will show a warning, because Otium is free, made by one person and not registered with Apple yet. You approve it once, and after that it opens normally.</p>
+  <ol class="steps" role="list">
+    <li>
+      <div class="shot" aria-hidden="true"><div class="win s-drag">
+        <span><svg width="58" height="58" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#55826f"/><circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/><path d="M32 14a18 18 0 1 1-18 18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M23 37a9 9 0 0 1 18 0Z" fill="#fffdf6"/><path d="M21 37h22" stroke="#fffdf6" stroke-width="3" stroke-linecap="round"/></svg>Otium</span>
+        <svg width="34" height="16" viewBox="0 0 34 16" fill="none" stroke="#b4470f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h29M25 2l6 6-6 6"/></svg>
+        <span><svg width="66" height="58" viewBox="0 0 66 58"><path d="M3 11a6 6 0 0 1 6-6h14l6 6h28a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6Z" fill="#4fa3dc"/><path d="M3 20h60v27a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6Z" fill="#74bdec"/><path d="M33 27 24 45M33 27l9 18M22 39h22" stroke="#2f7fb8" stroke-width="3" stroke-linecap="round"/></svg>Applications</span>
+      </div></div>
+      <p>Unzip the download and drag Otium into <strong>Applications</strong>.</p>
+    </li>
+    <li>
+      <div class="shot" aria-hidden="true"><div class="win s-warn">
+        <svg width="30" height="28" viewBox="0 0 30 28"><path d="M15 2 28 25H2Z" fill="#f5c02e" stroke="#f5c02e" stroke-width="3" stroke-linejoin="round"/><path d="M15 10v7M15 21.5v.1" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <b>“Otium” Not Opened</b>
+        Apple could not verify “Otium” is free of malware that may harm your Mac or compromise your privacy.
+        <div><i class="hit">Done</i><i class="blue">Move to Bin</i></div>
+      </div></div>
+      <p>Open Otium. When the warning appears, click <strong>Done</strong>, not the blue button.</p>
+    </li>
+    <li>
+      <div class="shot" aria-hidden="true"><div class="win s-set">
+        <div class="s-side"><span>General</span><span>Appearance</span><span class="hit">Privacy &amp; Security</span><span>Notifications</span></div>
+        <div class="s-main"><b>Privacy &amp; Security</b><u></u><u></u><u></u></div>
+      </div></div>
+      <p>Open <strong>System Settings</strong> from the Apple menu and choose <strong>Privacy &amp; Security</strong>.</p>
+    </li>
+    <li>
+      <div class="shot" aria-hidden="true"><div class="win s-sec">
+        <b>Security</b>
+        <div><span>“Otium” was blocked to protect your Mac.</span><i class="hit">Open Anyway</i></div>
+      </div></div>
+      <p>Scroll down to Security and click <strong>Open Anyway</strong>. Confirm with your password or Touch ID.</p>
+    </li>
+  </ol>
+  <p class="more">No Open Anyway button? It only shows for about an hour after the warning, so open Otium again and go back. <a href="https://github.com/rahulsalunke-design/Otium#install">More help on GitHub</a></p>
+  <form method="dialog"><button class="btn">Got it</button></form>
+</dialog>
+
+<script>
+// Why: the panel is a small working copy of the app, so people can try it before downloading.
+// Stand up starts seconds away from its break, so visitors see one happen on its own.
+const $ = (s) => document.querySelector(s)
+const ICON = {
+  stand: '<circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6M6 8l6 2 6-2M12 10v4"/>',
+  water: '<path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79zM6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/>',
+  eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  stretch: '<path d="M12 2v20M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M5 9l-3 3 3 3M9 5l3-3 3 3"/>'
+}
+const PLAY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5Z"/></svg>'
+const PAUSE = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>'
+const RESET = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></svg>'
+
+// All times in seconds. `rest` is the break after a reminder goes off.
+const timers = [
+  { id: 'stand', label: 'Stand up', every: 2700, rest: 180, left: 12, state: 'run' },
+  { id: 'water', label: 'Water', every: 3600, rest: 0, left: 2146, state: 'run' },
+  { id: 'eye', label: 'Eye break', every: 1200, rest: 0, left: 746, state: 'run' },
+  { id: 'stretch', label: 'Stretch', every: 1800, rest: 0, left: 1800, state: 'idle' }
+]
+const stand = timers[0]
+let view = 'list', focus = false, beforeFocus = []
+
+const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+const gauge = (t, size) => `<span class="gauge" aria-hidden="true">
+  <svg viewBox="0 0 30 30" fill="none" stroke-width="${size > 20 ? 2.2 : 3}"><circle class="t" cx="15" cy="15" r="13.5" pathLength="100"/>
+  <circle class="f" cx="15" cy="15" r="13.5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - 100 * t.left / t.every}" transform="rotate(-90 15 15)"/></svg>
+  <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICON[t.id]}</svg></span>`
+const cls = (t) => (t.state === 'rest' ? 'is-break' : t.state === 'idle' ? 'is-idle' : '')
+const verb = (t) => (t.state === 'run' ? 'Pause ' : t.state === 'rest' ? 'End break and start ' : 'Start ') + t.label
+
+const row = (t) => `<div class="row ${cls(t)}">${gauge(t, 14)}
+  <b>${t.label}${t.state === 'rest' ? '<span class="pill">On break</span>' : ''}</b><time>${clock(t.left)}</time>
+  <span class="acts"><button data-act="reset" data-id="${t.id}" aria-label="Reset ${t.label}" title="Reset">${RESET}</button>
+  <button class="toggle" data-act="toggle" data-id="${t.id}" aria-label="${verb(t)}">${t.state === 'run' ? PAUSE : PLAY}</button></span>
+  ${t.state === 'rest' ? `<span class="detail">then every ${t.every / 60} min</span>` : ''}</div>`
+const tile = (t) => `<button class="tile ${cls(t)}" data-act="toggle" data-id="${t.id}" aria-label="${verb(t)}">${gauge(t, 24)}
+  <b>${t.label}</b><small>${t.state === 'idle' ? 'Paused' : (t.state === 'rest' ? 'Break, ' : '') + Math.ceil(t.left / 60) + ' min'}</small></button>`
+
+function draw() {
+  // Why: the panel is redrawn every second, so remember which button had the keyboard.
+  const f = document.activeElement?.dataset ?? {}
+  $('#timers').innerHTML = view === 'list'
+    ? `<div class="list">${timers.map(row).join('')}</div>` : `<div class="grid">${timers.map(tile).join('')}</div>`
+  if (f.act) $(`#timers [data-act="${f.act}"][data-id="${f.id}"]`)?.focus({ preventScroll: true })
+
+  // Why: the big ring in the sky is the Stand up timer too. It empties as the panel's does,
+  // and turns into breathing dots during the break.
+  const rest = stand.state === 'rest'
+  $('#sky-ring').style.display = rest ? 'none' : ''
+  $('#sky-ring').style.strokeDashoffset = 100 - 100 * stand.left / stand.every
+  const track = $('#sky-track')
+  track.setAttribute('pathLength', 100)
+  track.setAttribute('stroke-dasharray', rest ? '0 2.5' : 'none')
+  track.setAttribute('stroke-opacity', rest ? 1 : .3)
+  track.style.animation = rest ? 'breathe 7s ease-in-out infinite' : ''
+  $('#pet-left').textContent = clock(stand.left)
+  if (!rest) $('#pet').hidden = true
+
+  $('#focus').setAttribute('aria-pressed', focus)
+  $('#focus-strip').hidden = !focus
+  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view))
+}
+
+function startBreak() {
+  if (focus) setFocus(false)
+  Object.assign(stand, { state: 'rest', left: stand.rest })
+  $('#pet').hidden = false
+  $('#say').textContent = 'Time to stand up. A 3 minute break has started.'
+  draw()
+}
+
+// Why: same rule as the app. After Focus, timers that were counting start again from full.
+function setFocus(on) {
+  if (on === focus) return
+  focus = on
+  if (on) {
+    beforeFocus = timers.filter((t) => t.state !== 'idle')
+    timers.forEach((t) => { if (t.state === 'rest') t.left = t.every; t.state = 'idle' })
+  } else beforeFocus.forEach((t) => Object.assign(t, { state: 'run', left: t.every }))
+  draw()
+}
+
+function tick() {
+  $('#clock').textContent = new Date().toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+  for (const t of timers) {
+    if (t.state === 'idle' || --t.left > 0) continue
+    if (t === stand && t.state === 'run') startBreak()
+    else Object.assign(t, { state: 'run', left: t.every })
+  }
+  draw()
+}
+
+$('#timers').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]')
+  if (!b) return
+  if (focus) setFocus(false)
+  const t = timers.find((x) => x.id === b.dataset.id)
+  if (b.dataset.act === 'reset') { t.left = t.every; if (t.state === 'rest') t.state = 'run' }
+  else if (t.state === 'rest') Object.assign(t, { state: 'run', left: t.every })
+  else t.state = t.state === 'run' ? 'idle' : 'run'
+  draw()
+})
+document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.view; draw() }))
+document.querySelectorAll('[data-dismiss]').forEach((b) => b.addEventListener('click', () => { $('#pet').hidden = true }))
+$('#focus').addEventListener('click', () => setFocus(!focus))
+$('#focus-end').addEventListener('click', () => { setFocus(false); $('#focus').focus() })
+$('#show-break').addEventListener('click', startBreak)
+$('#tray').addEventListener('click', () => {
+  const open = $('#panel').hidden
+  $('#panel').hidden = !open
+  $('#tray').setAttribute('aria-expanded', open)
+})
+// Why: the warning surprises people, so the steps appear as soon as the download starts.
+const help = $('#help-dialog')
+$('#help').addEventListener('click', () => help.showModal())
+$('#download').addEventListener('click', () => help.showModal())
+help.addEventListener('click', (e) => { if (e.target === help) help.close() })
+
+tick()
+setInterval(tick, 1000)
+</script>
+</body>
+</html>
