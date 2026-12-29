@@ -37,6 +37,8 @@ This folder is part of the public GitHub repository. For the problem and reasoni
 | 20 | `20-about` | **About Otium** | 25 Dec 2026 | For people the app is shared with: what it is, the version, when it was released and who made it, in a new item of the … menu. Shots at 3×, light and dark: `about-menu`, `about-screen`. |
 | 21 | `21-settings-and-away` | **Settings, and pausing when you're away** | 26 Dec 2026 | Countdowns wait while you're away, with a one-time note that explains it. It's a choice for the whole app, so it got a Settings screen instead of a line in every reminder; Appearance moved in too. Shots at 3×, light and dark: `1-more-menu`, `2-settings`, `3-waiting`, `4-welcome-back`. |
 | 22 | `22-first-run-tutorial` | **First-run tutorial** | 27 Dec 2026 | A new install opens by itself and teaches Otium in five hands-on steps, using a practice reminder on its own clock. Replay it from the … menu. Tried first as a clickable prototype (`onboarding-exploration`). Shots at 3×, light and dark: `1-welcome`, `2-change-a-timer`, `3-watch-it-count`, `4-it-goes-off`, `5-make-it-yours`, `6-more-menu`. |
+| 23 | `23-tutorial-spotlight` | **Tutorial with Back and spotlight** | 29 Dec 2026 | Seven steps, each with Back, ending with a spotlight on Focus and the … menu, plus the Open when you log in switch. Shots at 3×, light and dark, one for each step. |
+| 24 | `24-delete-any-reminder` | **Delete any reminder** | 29 Dec 2026 | Every reminder can be deleted, with Undo and a way to restore the built-in ones. Shots at 3×, light and dark: `1-delete-button`, `2-undo-and-restore`, `3-nothing-left`. |
 
 ## Screens in each folder
 

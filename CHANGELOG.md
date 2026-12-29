@@ -2,7 +2,7 @@
 
 Each version is a tag on GitHub (and a GitHub Release). The newest is first. For the problem and thinking behind each feature, see the [feature story](case-study/FEATURES.md).
 
-## Unreleased
+## v2.4.1 (29 December 2026)
 
 - **Delete any reminder.** Stand up, Water and Eye break can now be deleted too, with Undo, and **Restore default reminders** brings them back.
 - **Open at Login is now your choice.** New installs start with it off, and the tutorial asks. If you already use Otium, your setting is unchanged.

@@ -280,6 +280,33 @@ The accessibility pass (28 Nov) came after the v1.0 tag, so it belongs to v2.0.
 
 **Why it works.** People learn it by doing it, on the same rows and buttons they'll use every day, and finish with Otium already set up for them.
 
+## 23. A tutorial you can step back through
+`v2.4.1` · 29 Dec 2026 · [`23-tutorial-spotlight`](screenshots/23-tutorial-spotlight)
+
+**The problem.** The tutorial only went forward. Its last step also listed Focus and the **…** menu as two lines of text, so people had to read about a button and then go and find it.
+
+**The solution.** A **Back** button on every step after the welcome. Focus and the menu each get their own step, where the panel dims around the real button. I clicked through a [mockup](onboarding-exploration/prototype-spotlight.html) before building it.
+
+**Why it works.** The words sit next to the thing they describe, one idea at a time, and nothing behind can be pressed by accident.
+
+## 24. Delete any reminder
+`v2.4.1` · 29 Dec 2026 · [`24-delete-any-reminder`](screenshots/24-delete-any-reminder)
+
+**The problem.** Stand up, Water and Eye break could only be switched off. Someone who never wanted one still had it in their list.
+
+**The solution.** **Delete reminder** on every one, with **Undo** straight after. **Restore default reminders** appears only when a built-in one is missing.
+
+**Why it works.** The list holds only what you care about, and nothing is lost for good.
+
+## 25. Checked against Apple's guidelines
+`v2.4.1` · 29 Dec 2026
+
+**The problem.** I hadn't checked Otium against Apple's own rules and design advice. It started at login without asking, opening it a second time did nothing, its details claimed it needed the camera and microphone, and the Snooze link was too small.
+
+**The solution.** New installs are asked about starting at login, opening Otium again shows the panel, the unused permission lines are gone, and Snooze is 20 points tall.
+
+**Not yet.** Otium still isn't notarized by Apple, so macOS warns people the first time they open it.
+
 ---
 
 # What's next
